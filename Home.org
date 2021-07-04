@@ -1,0 +1,63 @@
+* Prefix current candidate with arrow
+
+  Prefix the current candidate with "» ".
+
+  #+begin_src emacs-lisp
+    (advice-add #'vertico--format-candidate :around
+                (lambda (orig cand prefix suffix index)
+                  (setq cand (funcall orig cand prefix suffix index))
+                  (concat
+                   (if (= vertico--index index)
+                       (propertize "» " 'face 'vertico-current)
+                     "  ")
+                   cand)))
+  #+end_src
+
+* Show candidates in a buffer
+
+  Show candidates in a buffer above the minibuffer.
+
+  #+begin_src emacs-lisp
+    (defun vertico--display-in-buffer (candidates)
+      (let ((buffer (get-buffer-create (format " *vertico-%s*" (- (recursion-depth) 1)))))
+        (with-current-buffer buffer
+          (setq-local display-line-numbers nil
+                      show-trailing-whitespace nil
+                      inhibit-modification-hooks t)
+          (erase-buffer)
+          (insert (string-join candidates))
+          (goto-char (point-min)))
+        (display-buffer buffer
+                        `(display-buffer-in-side-window
+                          (window-parameters (mode-line-format . none))
+                          (window-height . ,vertico-count)
+                          (side . bottom)
+                          (slot . -1)))))
+    (advice-add #'vertico--display-candidates
+                :override #'vertico--display-in-buffer)
+  #+end_src
+
+* Enter directory instead of submitting
+
+  Ido RET enters a directory instead of submitting it.
+
+  #+begin_src emacs-lisp
+    (defun ret-enters-directory (_)
+      (and minibuffer-completing-file-name
+           (>= vertico--index 0)
+           (string-suffix-p "/" (vertico--candidate))
+           (progn (vertico-insert) t)))
+    (advice-add #'vertico-exit :before-until #'ret-enters-drectory)
+  #+end_src
+
+  Alternative implementation as separate command:
+
+  #+begin_src emacs-lisp
+    (defun vertico-dir-ret ()
+      (interactive)
+      (if (and minibuffer-completing-file-name
+               (>= vertico--index 0)
+               (string-suffix-p "/" (vertico--candidate))
+          (vertico-insert)
+        (vertico-exit)))
+  #+end_src
