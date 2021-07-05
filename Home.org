@@ -78,7 +78,7 @@
 
 * Delete the last directory or delete previous word.
 
-  The `vertico--backward-updir` function below will delete the last directory if the cursor is preceded by a `/`. Otherwise it calls `backward-kill-word`.
+  The ~vertico--backward-updir~ function below will delete the last directory if the cursor is preceded by a ~/~. Otherwise it calls ~backward-kill-word~. See [[https://github.com/minad/vertico/issues/65][minad/vertico#65]] for discussion.
 
   #+begin_src emacs-lisp
     (defun vertico--backward-updir ()
