@@ -37,6 +37,20 @@
                 :override #'vertico--display-in-buffer)
   #+end_src
 
+* Show candidates in an overlay above the prompt
+
+  #+begin_src emacs-lisp
+    (defun vertico--display-above-prompt (lines)
+      (move-overlay vertico--candidates-ov (point-min) (point-min))
+      (overlay-put vertico--candidates-ov 'before-string
+                   (concat (apply #'concat lines)
+                           (make-string (- vertico-count (length lines)) ?\n)))
+      (vertico--resize-window (length lines)))
+
+    (advice-add #'vertico--display-candidates
+                :override #'vertico--display-above-prompt)
+  #+end_src
+
 * Enter directory instead of submitting
 
   Ido RET enters a directory instead of submitting it.
