@@ -13,7 +13,7 @@
                    cand)))
   #+end_src
 
-* Show candidates in a buffer
+* Show candidates in a buffer above the minibuffer
 
   Show candidates in a buffer above the minibuffer.
 
