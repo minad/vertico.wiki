@@ -1,3 +1,7 @@
+Note that Vertico offers a set of small [[https://github.com/minad/vertico/tree/main/extensions][extension packages]], which can be
+installed independently. Here we document a few smaller tweaks and helpful
+commands.
+
 * Prefix current candidate with arrow
 
   Prefix the current candidate with "» ".
@@ -11,44 +15,6 @@
                        (propertize "» " 'face 'vertico-current)
                      "  ")
                    cand)))
-  #+end_src
-
-* Show candidates in a buffer above the minibuffer
-
-  Show candidates in a buffer above the minibuffer.
-
-  #+begin_src emacs-lisp
-    (defun vertico--display-in-buffer (candidates)
-      (let ((buffer (get-buffer-create (format " *vertico-%s*" (- (recursion-depth) 1)))))
-        (with-current-buffer buffer
-          (setq-local display-line-numbers nil
-                      show-trailing-whitespace nil
-                      inhibit-modification-hooks t)
-          (erase-buffer)
-          (insert (string-join candidates))
-          (goto-char (point-min)))
-        (display-buffer buffer
-                        `(display-buffer-in-side-window
-                          (window-parameters (mode-line-format . none))
-                          (window-height . ,vertico-count)
-                          (side . bottom)
-                          (slot . -1)))))
-    (advice-add #'vertico--display-candidates
-                :override #'vertico--display-in-buffer)
-  #+end_src
-
-* Show candidates in an overlay above the prompt
-
-  #+begin_src emacs-lisp
-    (defun vertico--display-above-prompt (lines)
-      (move-overlay vertico--candidates-ov (point-min) (point-min))
-      (overlay-put vertico--candidates-ov 'before-string
-                   (concat (apply #'concat lines)
-                           (make-string (- vertico-count (length lines)) ?\n)))
-      (vertico--resize-window (length lines)))
-
-    (advice-add #'vertico--display-candidates
-                :override #'vertico--display-above-prompt)
   #+end_src
 
 * Enter directory instead of submitting
@@ -90,55 +56,4 @@
 	    (when (search-backward "/" (point-min) t)
 	      (delete-region (1+ (point)) (point-max))))
         (call-interactively 'backward-kill-word)))
-  #+end_src
-
-* =vertico-repeat=: Repeat last Vertico session
-
-  #+begin_src emacs-lisp
-    ;; -*- lexical-binding: t -*-
-
-    (defvar vertico-repeat--input nil)
-    (defvar vertico-repeat--command nil)
-    (defvar vertico-repeat--candidate nil)
-
-    (defun vertico-repeat--save-input ()
-      (setq vertico-repeat--input (minibuffer-contents)))
-
-    (defun vertico-repeat--save-candidate ()
-      (setq vertico-repeat--candidate
-            (and vertico--lock-candidate
-                 (>= vertico--index 0)
-                 (nth vertico--index vertico--candidates))))
-
-    (defun vertico-repeat--save ()
-      (unless (eq real-this-command #'vertico-repeat)
-        (setq vertico-repeat--command (if (boundp 'minibuffer-current-command)
-                                          minibuffer-current-command
-                                        this-command)
-              vertico-repeat--input ""
-              vertico-repeat--candidate nil))
-      (add-hook 'post-command-hook #'vertico-repeat--save-input nil 'local)
-      (add-hook 'minibuffer-exit-hook #'vertico-repeat--save-candidate nil 'local))
-
-    (defun vertico-repeat--restore ()
-      (delete-minibuffer-contents)
-      (insert vertico-repeat--input)
-      (when vertico-repeat--candidate
-        (run-at-time 0 nil
-                     (lambda ()
-                       (when-let (idx (seq-position vertico--candidates vertico-repeat--candidate))
-                         (setq vertico--index idx
-                               vertico--lock-candidate t)
-                         (vertico--exhibit))))))
-
-    (defun vertico-repeat ()
-      (interactive)
-      (unless vertico-repeat--command
-        (user-error "No repeatable command"))
-      (minibuffer-with-setup-hook
-          #'vertico-repeat--restore
-        (command-execute (setq this-command vertico-repeat--command))))
-
-    (advice-add #'vertico--setup :after #'vertico-repeat--save)
-    (global-set-key (kbd "M-r") #'vertico-repeat)
   #+end_src
