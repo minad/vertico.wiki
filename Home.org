@@ -16,3 +16,36 @@ commands.
                      "  ")
                    cand)))
   #+end_src
+
+* Customize sorting based on completion category
+
+The sorting function can be adjusted based on the completion category. See [[https://github.com/minad/vertico/issues/76][#76]] for the discussion.
+
+#+begin_src emacs-lisp
+;; try the `completion-category-sort-function' first
+(advice-add #'vertico--sort-function :before-until #'completion-category-sort-function)
+
+(defun completion-category-sort-function (metadata)
+  (alist-get (completion-metadata-get metadata 'category)
+             completion-category-sort-function-overrides))
+
+(defvar completion-category-sort-function-overrides
+  '((file . directories-before-files))
+  "Completion category-specific sorting function overrides.")
+
+(defun directories-before-files (files)
+  ;; Still sort by history position, length and alphabetically
+  (setq files (vertico-sort-history-length-alpha files))
+  ;; But then move directories first
+  (nconc (seq-filter (lambda (x) (string-suffix-p "/" x)) files)
+         (seq-remove (lambda (x) (string-suffix-p "/" x)) files)))
+#+end_src
+
+One may still want to allow the completion table sorting function to take precedence. Then this `completion-category-sort-function ` can be used instead:
+
+#+begin_src emacs-lisp
+(defun completion-category-sort-function (metadata)
+  (or (completion-metadata-get metadata 'display-sort-function)
+        (alist-get (completion-metadata-get metadata 'category)
+                   completion-category-sort-function-overrides)))
+#+end_src
