@@ -48,3 +48,28 @@ One may still want to allow the completion table sorting function to take preced
         (alist-get (completion-metadata-get metadata 'category)
                    completion-category-sort-function-overrides)))
 #+end_src
+
+* Useful commands from outside minibuffer
+
+These are useful if you start doing something in the minibuffer and go to another window before the minibuffer command is finished; eg if you're using `counsel-line` to move around to different search matches, but also edit the buffer being searched. These commands probably work with other styles of minibuffer in addition to vertico. 
+
+#+begin_src emacs-lisp
+(defun down-from-outside ()
+  "Move to next candidate in minibuffer, even when minibuffer isn't selected."
+  (interactive)
+  (with-selected-window (active-minibuffer-window)
+    (execute-kbd-macro [down])))
+
+(defun up-from-outside ()
+  "Move to previous candidate in minibuffer, even when minibuffer isn't selected."
+  (interactive)
+  (with-selected-window (active-minibuffer-window)
+    (execute-kbd-macro [up])))
+
+(defun to-and-fro-minibuffer ()
+  "Go back and forth between minibuffer and other window."
+  (interactive)
+  (if (window-minibuffer-p (selected-window))
+      (select-window (minibuffer-selected-window))
+    (select-window (active-minibuffer-window))))
+#+end_src
