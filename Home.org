@@ -51,7 +51,7 @@ One may still want to allow the completion table sorting function to take preced
 
 * Useful commands from outside minibuffer
 
-These are useful if you start doing something in the minibuffer and go to another window before the minibuffer command is finished; eg if you're using `counsel-line` to move around to different search matches, but also edit the buffer being searched. These commands probably work with other styles of minibuffer in addition to vertico. 
+These are useful if you start doing something in the minibuffer and go to another window before the minibuffer command is finished; eg if you're using ~consult-line~ to move around to different search matches, but also edit the buffer being searched. These commands probably work with other styles of minibuffer in addition to vertico. 
 
 #+begin_src emacs-lisp
 (defun down-from-outside ()
