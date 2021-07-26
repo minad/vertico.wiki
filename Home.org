@@ -49,6 +49,38 @@ One may still want to allow the completion table sorting function to take preced
                    completion-category-sort-function-overrides)))
 #+end_src
 
+* Customize highlighting based on completion-category
+  You can customise the highlighting of completion candidates based on completion
+  category. For example those coming from ivy/counsel maybe missing the ability to
+  visually distinguish directories from files in ~consel-find-file~. You can set up
+  something similar with vertico.
+
+  #+begin_src emacs-lisp
+    (defun +completion-category-highlight-files (cand)
+      (let ((len (length cand)))
+        (when (and (> len 0)
+                   (eq (aref cand (1- len)) ?/))
+          (add-face-text-property 0 len 'font-lock-function-name-face 'append cand)))
+      cand)
+
+    (defvar +completion-category-hl-func-overrides
+      `((file . ,#'+completion-category-highlight-files))
+      "Alist mapping category to highlight functions.")
+
+    (advice-add #'vertico--arrange-candidates :around
+                (defun vertico-format-candidates+ (func metadata)
+                  (let ((hl-func (or (alist-get (completion-metadata-get metadata 'category)
+                                                +completion-category-hl-func-overrides)
+                                     #'identity)))
+                    (cl-letf* (((symbol-function 'actual-vertico-format-candidate)
+                                (symbol-function #'vertico--format-candidate))
+                               ((symbol-function #'vertico--format-candidate)
+                                (lambda (cand &rest args)
+                                  (apply #'actual-vertico-format-candidate
+                                         (funcall hl-func cand) args))))
+                      (funcall func metadata)))))
+  #+end_src
+
 * Useful commands from outside minibuffer
 
 These are useful if you start doing something in the minibuffer and go to another window before the minibuffer command is finished; eg if you're using ~consult-line~ to move around to different search matches, but also edit the buffer being searched. These commands probably work with other styles of minibuffer in addition to vertico. 
