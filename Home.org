@@ -105,3 +105,17 @@ These are useful if you start doing something in the minibuffer and go to anothe
       (select-window (minibuffer-selected-window))
     (select-window (active-minibuffer-window))))
 #+end_src
+
+* Move annotations in front of the candidate
+
+#+begin_src emacs-lisp
+(defun vertico--swap-annotations (result)
+  ;; Move annotations only for files
+  (if minibuffer-completing-file-name
+      (mapcar (lambda (x)
+                ;; Swap prefix/suffix annotations
+                (list (car x) (concat (string-trim-left (caddr x)) " ") (cadr x)))
+              result)
+    result))
+(advice-add #'vertico--affixate :filter-return #'vertico--swap-annotations)
+#+end_src
