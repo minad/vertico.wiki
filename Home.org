@@ -1,6 +1,23 @@
 Note that Vertico offers a set of small [[https://github.com/minad/vertico/tree/main/extensions][extension packages]], which can be
 installed independently. Here we document a few tweaks and helpful commands, which can be added to user configurations.
 
+* Adjust number of visible candidates when buffer is resized
+
+When resizing the minibuffer (e.g., via the mouse), adjust the number of visible candidates in Vertico automatically.
+
+#+begin_src emacs-lisp
+(defun vertico-resize--minibuffer ()
+  (add-hook 'window-size-change-functions
+	    (lambda (win)
+	      (let ((height (window-height win)))
+		(when (/= (1- height) vertico-count)
+		  (setq-local vertico-count (1- height))
+		  (vertico--exhibit))))
+	    t t))
+
+(advice-add #'vertico--setup :before #'vertico-resize--minibuffer)
+#+end_src
+
 * Prefix current candidate with arrow
 
   Prefix the current candidate with "» ".
