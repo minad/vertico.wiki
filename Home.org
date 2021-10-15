@@ -1,6 +1,18 @@
 Note that Vertico offers a set of small [[https://github.com/minad/vertico/tree/main/extensions][extension packages]], which can be
 installed independently. Here we document a few tweaks and helpful commands, which can be added to user configurations.
 
+* Automatically shrink Vertico for =embark-collect-live=
+
+#+begin_src emacs-lisp
+(defun +embark-collect-hook ()
+  (when (eq embark-collect--kind :live)
+    (with-selected-window (active-minibuffer-window)
+      (setq-local vertico-resize t vertico-count 0)
+      (vertico--exhibit))))
+
+(add-hook 'embark-collect-mode-hook #'+embark-collect-hook)
+#+end_src
+
 * Adjust number of visible candidates when buffer is resized
 
 When resizing the minibuffer (e.g., via the mouse), adjust the number of visible candidates in Vertico automatically.
