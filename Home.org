@@ -148,3 +148,45 @@ These are useful if you start doing something in the minibuffer and go to anothe
     result))
 (advice-add #'vertico--affixate :filter-return #'vertico--swap-annotations)
 #+end_src
+
+* Additions for moving up and down directories in find-file
+
+Altered from ~vertico-directory-up~ to alternatively remove the entire entry after the last "/".
+
+#+begin_src emacs-lisp
+(defun vertico-directory-delete-entry ()
+  "Delete directory or entire entry before point."
+  (interactive)
+  (when (and (> (point) (minibuffer-prompt-end))
+             (vertico-directory--completing-file-p))
+    (save-excursion
+      (goto-char (1- (point)))
+      (when (search-backward "/" (minibuffer-prompt-end) t)
+        (delete-region (1+ (point)) (point-max))
+        t))))
+#+end_src
+
+A dwim command, this function includes logic to enter a directory or open a file depending on what is selected.
+
+#+begin_src emacs-lisp
+(defun vertico-insert-or-exit ()
+  "Insert the candidate if it's a directory, otherwise select it and exit. If the prompt line is selected, exit with its value."
+  (interactive)
+  (let ((cand (vertico--candidate)))
+    (if (and (>= vertico--index 0)
+             (equal (substring cand -1) "/"))
+        (vertico-insert)
+      (vertico-exit))))
+#+end_src
+
+* Update minibuffer history with candidate insertions
+
+This advice to ~vertico-insert~ can be used to keep track of which directories you have visited in find-file. Normally candidates are only added to the history on ~vertico-exit~ (viewing them in a buffer). With this and sorting by history, the most recently visited folders will show up on top.
+
+#+begin_src emacs-lisp
+(defadvice vertico-insert
+    (after vertico-insert-add-history activate)
+  "Make vertico-insert add to the minibuffer history."
+  (if minibuffer-history-variable
+      (add-to-history minibuffer-history-variable (minibuffer-contents))))
+#+end_src
