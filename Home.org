@@ -53,8 +53,8 @@ The sorting function can be adjusted based on the completion category. See [[htt
 ;; try the `completion-category-sort-function' first
 (advice-add #'vertico--sort-function :before-until #'completion-category-sort-function)
 
-(defun completion-category-sort-function (metadata)
-  (alist-get (completion-metadata-get metadata 'category)
+(defun completion-category-sort-function ()
+  (alist-get (vertico--metadata-get 'category)
              completion-category-sort-function-overrides))
 
 (defvar completion-category-sort-function-overrides
@@ -72,9 +72,9 @@ The sorting function can be adjusted based on the completion category. See [[htt
 One may still want to allow the completion table sorting function to take precedence. Then this =completion-category-sort-function= can be used instead:
 
 #+begin_src emacs-lisp
-(defun completion-category-sort-function (metadata)
-  (or (completion-metadata-get metadata 'display-sort-function)
-        (alist-get (completion-metadata-get metadata 'category)
+(defun completion-category-sort-function ()
+  (or (vertico--metadata-get 'display-sort-function)
+        (alist-get (vertico--metadata-get 'category)
                    completion-category-sort-function-overrides)))
 #+end_src
 
@@ -97,8 +97,8 @@ One may still want to allow the completion table sorting function to take preced
       "Alist mapping category to highlight functions.")
 
     (advice-add #'vertico--arrange-candidates :around
-                (defun vertico-format-candidates+ (func metadata)
-                  (let ((hl-func (or (alist-get (completion-metadata-get metadata 'category)
+                (defun vertico-format-candidates+ (func)
+                  (let ((hl-func (or (alist-get (vertico--metadata-get 'category)
                                                 +completion-category-hl-func-overrides)
                                      #'identity)))
                     (cl-letf* (((symbol-function 'actual-vertico-format-candidate)
@@ -112,7 +112,7 @@ One may still want to allow the completion table sorting function to take preced
 
 * Useful commands from outside minibuffer
 
-These are useful if you start doing something in the minibuffer and go to another window before the minibuffer command is finished; eg if you're using ~consult-line~ to move around to different search matches, but also edit the buffer being searched. These commands probably work with other styles of minibuffer in addition to vertico. 
+These are useful if you start doing something in the minibuffer and go to another window before the minibuffer command is finished; eg if you're using ~consult-line~ to move around to different search matches, but also edit the buffer being searched. These commands probably work with other styles of minibuffer in addition to vertico.
 
 #+begin_src emacs-lisp
 (defun down-from-outside ()
@@ -166,18 +166,7 @@ Altered from ~vertico-directory-up~ to alternatively remove the entire entry aft
         t))))
 #+end_src
 
-A dwim command, this function includes logic to enter a directory or open a file depending on what is selected.
-
-#+begin_src emacs-lisp
-(defun vertico-insert-or-exit ()
-  "Insert the candidate if it's a directory, otherwise select it and exit. If the prompt line is selected, exit with its value."
-  (interactive)
-  (let ((cand (vertico--candidate)))
-    (if (and (>= vertico--index 0)
-             (equal (substring cand -1) "/"))
-        (vertico-insert)
-      (vertico-exit))))
-#+end_src
+You can use ~vertico-directory-enter~ to enter a directory or open a file depending on what is selected.
 
 * Update minibuffer history with candidate insertions
 
@@ -187,6 +176,6 @@ This advice to ~vertico-insert~ can be used to keep track of which directories y
 (defadvice vertico-insert
     (after vertico-insert-add-history activate)
   "Make vertico-insert add to the minibuffer history."
-  (if minibuffer-history-variable
-      (add-to-history minibuffer-history-variable (minibuffer-contents))))
+  (unless (eq minibuffer-history-variable t)
+    (add-to-history minibuffer-history-variable (minibuffer-contents))))
 #+end_src
