@@ -107,7 +107,7 @@ One may still want to allow the completion table sorting function to take preced
                                 (lambda (cand &rest args)
                                   (apply #'actual-vertico-format-candidate
                                          (funcall hl-func cand) args))))
-                      (funcall func metadata)))))
+                      (funcall func)))))
   #+end_src
 
 * Useful commands from outside minibuffer
