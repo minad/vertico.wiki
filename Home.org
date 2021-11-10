@@ -89,7 +89,7 @@ One may still want to allow the completion table sorting function to take preced
       (let ((len (length cand)))
         (when (and (> len 0)
                    (eq (aref cand (1- len)) ?/))
-          (add-face-text-property 0 len 'font-lock-function-name-face 'append cand)))
+          (add-face-text-property 0 len 'dired-directory 'append cand)))
       cand)
 
     (defvar +completion-category-hl-func-overrides
