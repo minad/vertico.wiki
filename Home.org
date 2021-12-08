@@ -122,7 +122,7 @@ One may still want to allow the completion table sorting function to take preced
         (add-face-text-property 0 len '(:foreground "red") 'append cand))) ; choose any color or face you like
     cand)
   
-  (add-to-list '+completion-category-hl-func-overrides `(command . #'+completion-category-highlight-commands))
+  (add-to-list '+completion-category-hl-func-overrides `(command . ,#'+completion-category-highlight-commands))
   #+end_src
 
 * Useful commands from outside minibuffer
