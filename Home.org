@@ -118,7 +118,7 @@ One may still want to allow the completion table sorting function to take preced
       (when (and (> len 0)
                  (with-current-buffer (nth 1 (buffer-list)) ; get buffer before minibuffer
                    (or (eq major-mode (intern cand)) ; check major mode
-                       (auto-minor-mode-enabled-p (intern cand))))) ; check minor modes
+                       (ignore-errors (auto-minor-mode-enabled-p (intern cand)))))) ; check minor modes
         (add-face-text-property 0 len '(:foreground "red") 'append cand))) ; choose any color or face you like
     cand)
   
