@@ -200,7 +200,8 @@ This advice to ~vertico-insert~ can be used to keep track of which directories y
 Advise ~vertico-directory-up~ to save the directory being exited.
 #+begin_src emacs-lisp
 (defvar previous-directory nil
-    "The directory that was just left. It is set when leaving a directory and set back to nil once it is used in the parent directory.")
+    "The directory that was just left. It is set when leaving a directory and
+    set back to nil once it is used in the parent directory.")
 
 (defun set-previous-directory ()
   "Set the directory that was just exited from within find-file."
