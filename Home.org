@@ -4,13 +4,16 @@ installed independently. Here we document a few tweaks and helpful commands, whi
 * Automatically shrink Vertico for =embark-collect-live=
 
 #+begin_src emacs-lisp
-(defun +embark-collect-hook ()
-  (when (eq embark-collect--kind :live)
-    (with-selected-window (active-minibuffer-window)
-      (setq-local vertico-resize t vertico-count 0)
-      (vertico--exhibit))))
+(defun +embark-vertico-shrink ()
+  "Shrink Vertico minibuffer when `embark-collect-live' is active."
+  (when-let (win (and (eq embark-collect--kind :live)
+                      (active-minibuffer-window)))
+    (with-selected-window win
+      (when (and (bound-and-true-p vertico--input)
+                 (fboundp 'vertico-multiform-unobtrusive))
+        (vertico-multiform-unobtrusive)))))
 
-(add-hook 'embark-collect-mode-hook #'+embark-collect-hook)
+(add-hook 'embark-collect-mode-hook #'+embark-vertico-shrink)
 #+end_src
 
 * Adjust number of visible candidates when buffer is resized
