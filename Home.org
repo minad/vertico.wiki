@@ -1,6 +1,22 @@
 Note that Vertico offers a set of small [[https://github.com/minad/vertico/tree/main/extensions][extension packages]], which can be
 installed independently. Here we document a few tweaks and helpful commands, which can be added to user configurations.
 
+* Restrict the set of candidates
+
+If you use [[https://github.com/oantolin/orderless][Orderless]] you can restrict the set of candidates to the currently visible candidates. This functionality is present in Ivy and bound to the key S-SPC. In Vertico we can use this small command:
+
+#+begin_src emacs-lisp
+(defun +vertico-restrict-to-matches ()
+  (interactive)
+  (let ((inhibit-read-only t))
+    (goto-char (point-max))
+    (insert " ")
+    (add-text-properties (minibuffer-prompt-end) (point-max)
+                         '(invisible t read-only t cursor-intangible t rear-nonsticky t))))
+
+(define-key vertico-map (kbd "S-SPC") #'+vertico-restrict-to-matches)
+#+end_src
+
 * Automatically shrink Vertico for =embark-collect-live=
 
 #+begin_src emacs-lisp
