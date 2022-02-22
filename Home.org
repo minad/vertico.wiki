@@ -247,3 +247,21 @@ Advise ~vertico--update-candidates~ to select the previous directory.
                                vertico--index))
       (setq previous-directory nil))))
 #+end_src
+
+
+* Left-truncate recentf filename candidates (e.g. for consult-buffer)
+
+Marginalia does a nice job left-truncating filenames associated with buffers.  But =recentf= files can also be quite long, crowding out the marginalia info.  To left-truncate long filenames with vertico, you can use (adjusting the amount of room saved as needed):
+
+#+begin_src emacs-lisp
+((defun my/vertico-truncate-candidates (args)
+  (if-let ((arg (car args))
+	   (type (get-text-property 0 'multi-category arg))
+	   ((eq (car-safe type) 'file))
+	   (w (max 30 (- (window-width) 38)))
+	   (l (length arg))
+	   ((> l w)))
+      (setcar args (concat "…" (truncate-string-to-width arg l (- l w)))))
+  args)
+(advice-add #'vertico--format-candidate :filter-args #'my/vertico-truncate-candidates)
+#+end_src
