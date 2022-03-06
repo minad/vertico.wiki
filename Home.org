@@ -224,15 +224,16 @@ Advise ~vertico-directory-up~ to save the directory being exited.
 
 (defun set-previous-directory ()
   "Set the directory that was just exited from within find-file."
-  (save-excursion
-    (goto-char (1- (point)))
-    (when (search-backward "/" (minibuffer-prompt-end) t)
-      ;; set parent directory
-      (setq previous-directory (buffer-substring (1+ (point)) (point-max)))
-      ;; set back to nil if not sorting by directories or what was deleted is not a directory
-      (when (not (string-suffix-p "/" previous-directory))
-        (setq previous-directory nil))
-      t)))
+  (when (> (minibuffer-prompt-end) (point))
+    (save-excursion
+      (goto-char (1- (point)))
+      (when (search-backward "/" (minibuffer-prompt-end) t)
+        ;; set parent directory
+        (setq previous-directory (buffer-substring (1+ (point)) (point-max)))
+        ;; set back to nil if not sorting by directories or what was deleted is not a directory
+        (when (not (string-suffix-p "/" previous-directory))
+          (setq previous-directory nil))
+        t))))
 
 (advice-add #'vertico-directory-up :before #'set-previous-directory)
 #+end_src
