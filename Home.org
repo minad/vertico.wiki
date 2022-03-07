@@ -266,3 +266,14 @@ Marginalia does a nice job left-truncating filenames associated with buffers.  B
   args)
 (advice-add #'vertico--format-candidate :filter-args #'my/vertico-truncate-candidates)
 #+end_src
+
+* Input at bottom of completion list
+
+#+begin_src emacs-lisp
+(defun vertico--display-candidates-top (lines)
+  (move-overlay vertico--candidates-ov (point-min) (point-min))
+  (overlay-put vertico--candidates-ov 'after-string (apply #'concat lines))
+  (vertico--resize-window (length lines)))
+
+(advice-add 'vertico--display-candidates :override #'vertico--display-candidates-top)
+#+end_src
