@@ -1,5 +1,4 @@
-Note that Vertico offers a set of small [[https://github.com/minad/vertico/tree/main/extensions][extension packages]], which can be
-installed independently. Here we document a few tweaks and helpful commands, which can be added to user configurations.
+Note that Vertico offers a set of small [[https://github.com/minad/vertico/tree/main/extensions][extension packages]], which are included in the Vertico package. They can also be installed individually, e.g., only vertico.el and vertico-directory.el. Here we document a few tweaks and helpful commands, which can be added to user configurations.
 
 * Restrict the set of candidates
 
