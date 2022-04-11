@@ -65,35 +65,33 @@ Prefix the current candidate with "» ".
 
 * Customize sorting based on completion category
 
-The sorting function can be adjusted based on the completion category. See [[https://github.com/minad/vertico/issues/76][#76]] for the discussion.
+The default sorting function ~vertico-sort-function~ can be adjusted based on the
+completion category if you use ~vertico-multiform-mode~. See the README for more
+details regarding ~vertico-multiform-mode~.
+
+Note that the default sorting function ~vertico-sort-function~ is only used if the
+completion command (completion table) doesn't specify its own
+~display-sort-function~. If you still want to override this setting you can use
+set the ~vertico-sort-override-function~.
 
 #+begin_src emacs-lisp
-;; try the `completion-category-sort-function' first
-(advice-add #'vertico--sort-function :before-until #'completion-category-sort-function)
+  ;; Configure the default sorting function for symbols and files
+  ;; See `vertico-sort-function'.
+  (setq vertico-multiform-categories
+        '((symbol (vertico-sort-function . vertico-sort-alpha))
+          (file (vertico-sort-function . sort-directories-first))))
 
-(defun completion-category-sort-function ()
-  (alist-get (vertico--metadata-get 'category)
-             completion-category-sort-function-overrides))
+  ;; Forcibly override the sorting function for `consult-line'.
+  ;; See `vertico-sort-override-function'.
+  (setq vertico-multiform-commands
+        '((consult-line (vertico-sort-override-function . vertico-sort-alpha))))
 
-(defvar completion-category-sort-function-overrides
-  '((file . directories-before-files))
-  "Completion category-specific sorting function overrides.")
-
-(defun directories-before-files (files)
-  ;; Still sort by history position, length and alphabetically
-  (setq files (vertico-sort-history-length-alpha files))
-  ;; But then move directories first
-  (nconc (seq-filter (lambda (x) (string-suffix-p "/" x)) files)
-         (seq-remove (lambda (x) (string-suffix-p "/" x)) files)))
-#+end_src
-
-One may still want to allow the completion table sorting function to take precedence. Then this =completion-category-sort-function= can be used instead:
-
-#+begin_src emacs-lisp
-(defun completion-category-sort-function ()
-  (or (vertico--metadata-get 'display-sort-function)
-        (alist-get (vertico--metadata-get 'category)
-                   completion-category-sort-function-overrides)))
+  (defun sort-directories-first (files)
+    ;; Still sort by history position, length and alphabetically
+    (setq files (vertico-sort-history-length-alpha files))
+    ;; But then move directories first
+    (nconc (seq-filter (lambda (x) (string-suffix-p "/" x)) files)
+           (seq-remove (lambda (x) (string-suffix-p "/" x)) files)))
 #+end_src
 
 * Customize highlighting based on completion-category
