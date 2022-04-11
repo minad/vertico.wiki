@@ -38,30 +38,30 @@ When resizing the minibuffer (e.g., via the mouse), adjust the number of visible
 #+begin_src emacs-lisp
 (defun vertico-resize--minibuffer ()
   (add-hook 'window-size-change-functions
-	    (lambda (win)
-	      (let ((height (window-height win)))
-		(when (/= (1- height) vertico-count)
-		  (setq-local vertico-count (1- height))
-		  (vertico--exhibit))))
-	    t t))
+            (lambda (win)
+              (let ((height (window-height win)))
+                (when (/= (1- height) vertico-count)
+                  (setq-local vertico-count (1- height))
+                  (vertico--exhibit))))
+            t t))
 
 (advice-add #'vertico--setup :before #'vertico-resize--minibuffer)
 #+end_src
 
 * Prefix current candidate with arrow
 
-  Prefix the current candidate with "» ".
+Prefix the current candidate with "» ".
 
-  #+begin_src emacs-lisp
-    (advice-add #'vertico--format-candidate :around
-                (lambda (orig cand prefix suffix index _start)
-                  (setq cand (funcall orig cand prefix suffix index _start))
-                  (concat
-                   (if (= vertico--index index)
-                       (propertize "» " 'face 'vertico-current)
-                     "  ")
-                   cand)))
-  #+end_src
+#+begin_src emacs-lisp
+  (advice-add #'vertico--format-candidate :around
+              (lambda (orig cand prefix suffix index _start)
+                (setq cand (funcall orig cand prefix suffix index _start))
+                (concat
+                 (if (= vertico--index index)
+                     (propertize "» " 'face 'vertico-current)
+                   "  ")
+                 cand)))
+#+end_src
 
 * Customize sorting based on completion category
 
@@ -97,51 +97,51 @@ One may still want to allow the completion table sorting function to take preced
 #+end_src
 
 * Customize highlighting based on completion-category
-  You can customise the highlighting of completion candidates based on completion
-  category. For example those coming from ivy/counsel maybe missing the ability to
-  visually distinguish directories from files in ~counsel-find-file~. You can set up
-  something similar with vertico.
+You can customise the highlighting of completion candidates based on completion
+category. For example those coming from ivy/counsel maybe missing the ability to
+visually distinguish directories from files in ~counsel-find-file~. You can set up
+something similar with vertico.
 
-  #+begin_src emacs-lisp
-    (defun +completion-category-highlight-files (cand)
-      (let ((len (length cand)))
-        (when (and (> len 0)
-                   (eq (aref cand (1- len)) ?/))
-          (add-face-text-property 0 len 'dired-directory 'append cand)))
-      cand)
-
-    (defvar +completion-category-hl-func-overrides
-      `((file . ,#'+completion-category-highlight-files))
-      "Alist mapping category to highlight functions.")
-
-    (advice-add #'vertico--arrange-candidates :around
-                (defun vertico-format-candidates+ (func)
-                  (let ((hl-func (or (alist-get (vertico--metadata-get 'category)
-                                                +completion-category-hl-func-overrides)
-                                     #'identity)))
-                    (cl-letf* (((symbol-function 'actual-vertico-format-candidate)
-                                (symbol-function #'vertico--format-candidate))
-                               ((symbol-function #'vertico--format-candidate)
-                                (lambda (cand &rest args)
-                                  (apply #'actual-vertico-format-candidate
-                                         (funcall hl-func cand) args))))
-                      (funcall func)))))
-  #+end_src
-
-  And the following could be added to the previous code to highlight enabled modes in the command palette (=M-x=).
-  
-  #+begin_src elisp
-  (defun +completion-category-highlight-commands (cand)
+#+begin_src emacs-lisp
+  (defun +completion-category-highlight-files (cand)
     (let ((len (length cand)))
       (when (and (> len 0)
-                 (with-current-buffer (nth 1 (buffer-list)) ; get buffer before minibuffer
-                   (or (eq major-mode (intern cand)) ; check major mode
-                       (ignore-errors (auto-minor-mode-enabled-p (intern cand)))))) ; check minor modes
-        (add-face-text-property 0 len '(:foreground "red") 'append cand))) ; choose any color or face you like
+                 (eq (aref cand (1- len)) ?/))
+        (add-face-text-property 0 len 'dired-directory 'append cand)))
     cand)
-  
-  (add-to-list '+completion-category-hl-func-overrides `(command . ,#'+completion-category-highlight-commands))
-  #+end_src
+
+  (defvar +completion-category-hl-func-overrides
+    `((file . ,#'+completion-category-highlight-files))
+    "Alist mapping category to highlight functions.")
+
+  (advice-add #'vertico--arrange-candidates :around
+              (defun vertico-format-candidates+ (func)
+                (let ((hl-func (or (alist-get (vertico--metadata-get 'category)
+                                              +completion-category-hl-func-overrides)
+                                   #'identity)))
+                  (cl-letf* (((symbol-function 'actual-vertico-format-candidate)
+                              (symbol-function #'vertico--format-candidate))
+                             ((symbol-function #'vertico--format-candidate)
+                              (lambda (cand &rest args)
+                                (apply #'actual-vertico-format-candidate
+                                       (funcall hl-func cand) args))))
+                    (funcall func)))))
+#+end_src
+
+And the following could be added to the previous code to highlight enabled modes in the command palette (=M-x=).
+
+#+begin_src elisp
+(defun +completion-category-highlight-commands (cand)
+  (let ((len (length cand)))
+    (when (and (> len 0)
+               (with-current-buffer (nth 1 (buffer-list)) ; get buffer before minibuffer
+                 (or (eq major-mode (intern cand)) ; check major mode
+                     (ignore-errors (auto-minor-mode-enabled-p (intern cand)))))) ; check minor modes
+      (add-face-text-property 0 len '(:foreground "red") 'append cand))) ; choose any color or face you like
+  cand)
+
+(add-to-list '+completion-category-hl-func-overrides `(command . ,#'+completion-category-highlight-commands))
+#+end_src
 
 * Useful commands from outside minibuffer
 
@@ -256,11 +256,11 @@ Marginalia does a nice job left-truncating filenames associated with buffers.  B
 #+begin_src emacs-lisp
 ((defun my/vertico-truncate-candidates (args)
   (if-let ((arg (car args))
-	   (type (get-text-property 0 'multi-category arg))
-	   ((eq (car-safe type) 'file))
-	   (w (max 30 (- (window-width) 38)))
-	   (l (length arg))
-	   ((> l w)))
+           (type (get-text-property 0 'multi-category arg))
+           ((eq (car-safe type) 'file))
+           (w (max 30 (- (window-width) 38)))
+           (l (length arg))
+           ((> l w)))
       (setcar args (concat "…" (truncate-string-to-width arg l (- l w)))))
   args)
 (advice-add #'vertico--format-candidate :filter-args #'my/vertico-truncate-candidates)
