@@ -284,7 +284,7 @@ Marginalia does a nice job left-truncating filenames associated with buffers.  B
 
 * Ding when wrapping around
 
-https://old.reddit.com/r/emacs/comments/rbmfwk/weekly_tips_tricks_c_thread/hof7rz7/
+<https://old.reddit.com/r/emacs/comments/rbmfwk/weekly_tips_tricks_c_thread/hof7rz7/>
 
 #+begin_src emacs-lisp
   (advice-add #'vertico-next
