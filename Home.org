@@ -281,3 +281,17 @@ Marginalia does a nice job left-truncating filenames associated with buffers.  B
 
 (advice-add #'vertico--display-candidates :override #'vertico-bottom--display-candidates)
 #+end_src
+
+* Ding when wrapping around
+
+https://old.reddit.com/r/emacs/comments/rbmfwk/weekly_tips_tricks_c_thread/hof7rz7/
+
+#+begin_src emacs-lisp
+  (advice-add #'vertico-next
+              :around
+              #'(lambda (origin &rest args)
+                  (let ((beg-index vertico--index))
+                    (apply origin args)
+                    (if (not (eq 1 (abs (- beg-index vertico--index))))
+                        (ding)))))
+#+end_src
