@@ -295,3 +295,18 @@ Marginalia does a nice job left-truncating filenames associated with buffers.  B
                     (if (not (eq 1 (abs (- beg-index vertico--index))))
                         (ding)))))
 #+end_src
+
+* Restore old TAB behavior when completing TRAMP paths
+
+Binding this function to =TAB= in =vertico-map= temporarily disables vertico while completing remote paths to restore the shell-like TAB-completes-common-prefix behavior. This is a usability trade-off to work around a peculiarity in TRAMP's hostname completion.
+
+<https://github.com/minad/vertico/issues/240>
+
+#+begin_src emacs-lisp
+  (defun my-vertico-insert-unless-tramp ()
+    "Insert current candidate in minibuffer, except for tramp."
+    (interactive)
+    (if (vertico--remote-p (vertico--candidate))
+	(minibuffer-complete)
+      (vertico-insert)))
+#+end_src
