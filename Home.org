@@ -189,7 +189,7 @@ Altered from ~vertico-directory-up~ to alternatively remove the entire entry aft
   "Delete directory or entire entry before point."
   (interactive)
   (when (and (> (point) (minibuffer-prompt-end))
-             (vertico-directory--completing-file-p))
+             (eq 'file (vertico--metadata-get 'category)))
     (save-excursion
       (goto-char (1- (point)))
       (when (search-backward "/" (minibuffer-prompt-end) t)
