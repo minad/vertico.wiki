@@ -338,6 +338,7 @@ The below code enables ~prescient.el~ sorting for Vertico:
 
 #+begin_src emacs-lisp
   (autoload 'prescient-sort "prescient")
+  (setq vertico-sort-function #'prescient-sort)
   (advice-add #'vertico-insert :after
               (lambda () (prescient-remember (vertico--candidate))))
   (prescient-persist-mode 1)
