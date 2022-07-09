@@ -310,3 +310,42 @@ Binding this function to =TAB= in =vertico-map= temporarily disables vertico whi
 	(minibuffer-complete)
       (vertico-insert)))
 #+end_src
+
+* Using =prescient.el=
+
+[[https://github.com/radian-software/prescient.el][prescient.el]] is a sorting 
+and filtering package.  =prescient.el='s filtering feature cannot currently 
+be used with Vertico, as =prescient.el= is not implemented as a 
+completion style (unlike Orderless).
+
+Sorting in =prescient.el= is based on /frecency/, a combination of frequency and
+recency. Unlike Vertico's default sorting method, which uses a command's
+minibuffer history, with =prescient.el=, all commands (except for those
+specifying their own sort order) are sorted in the same way, using the same
+frecency history.  For example, A candidate chosen in command ~foo1~ using
+history variable ~foo1-hist~ will be sorted near the top when running command
+~foo2~ using history variable ~foo2-hist~.
+
+Sorting is performed by the function ~prescient-sort~, which can be used as
+Vertico's sort function.  In order to make =prescient.el= remember a string, it
+must be passed to the function ~prescient-remember~.  For most cases, it is
+sufficient to advise the command ~vertico-insert~ (which is used by
+~vertico-exit~).  This will not record the submission of arbitrary input using
+=M-RET=, but such arbitrary input usually does not occur in candidate lists
+anyway.
+
+The below code enables ~prescient.el~ sorting for Vertico:
+
+#+begin_src emacs-lisp
+  (autoload 'prescient-sort "prescient")
+  (advice-add #'vertico-insert :after
+              (lambda () (prescient-remember (vertico--candidate))))
+  (prescient-persist-mode 1)
+#+end_src
+
+The above mode ~prescient-persist-mode~ causes =prescient.el='s history to be
+saved to disk, allowing the sorting to improve over a longer period of time.
+
+Because filtering with =prescient.el= is not supported, certain sorting features
+that rely on both sorting and filtering, such as 
+~prescient-sort-full-matches-first~, are not supported.
