@@ -131,28 +131,23 @@ We advise the candidate formatting functionin order to transform the candidates 
 Here we don't use the =vertico-multiform= mechanism. Instead we introduce an alist with the completion category as key.
 
 #+begin_src emacs-lisp
-  (defun +vertico-highlight-directory (file)
-    "Highlight FILE if it ends with a slash."
-    (if (string-suffix-p "/" file)
-        (propertize file 'face 'marginalia-file-priv-dir)
-      file))
+(defun +vertico-highlight-directory (file)
+  "Highlight FILE if it ends with a slash."
+  (if (string-suffix-p "/" file)
+      (propertize file 'face 'marginalia-file-priv-dir)
+    file))
 
-  (defvar +completion-category-hl-func-overrides
-    `((file . ,#'+vertico-highlight-directory))
-    "Alist mapping category to highlight functions.")
+(defvar +completion-category-hl-func-overrides
+  `((file . ,#'+vertico-highlight-directory))
+  "Alist mapping category to highlight functions.")
 
-  (advice-add #'vertico--arrange-candidates :around
-              (defun vertico-format-candidates+ (func)
-                (let ((hl-func (or (alist-get (vertico--metadata-get 'category)
-                                              +completion-category-hl-func-overrides)
-                                   #'identity)))
-                  (cl-letf* (((symbol-function 'actual-vertico-format-candidate)
-                              (symbol-function #'vertico--format-candidate))
-                             ((symbol-function #'vertico--format-candidate)
-                              (lambda (cand &rest args)
-                                (apply #'actual-vertico-format-candidate
-                                       (funcall hl-func cand) args))))
-                    (funcall func)))))
+(defun +completion-category-hl-candidate (args)
+  (when-let (fun (alist-get (vertico--metadata-get 'category)
+                            +completion-category-hl-func-overrides))
+    (setcar args (funcall fun (car args))))
+  args)
+
+(advice-add #'vertico--format-candidate :filter-args #'+completion-category-hl-candidate)
 #+end_src
 
 And the following could be added to the previous code to highlight enabled modes in the command palette (=M-x=).
