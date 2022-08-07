@@ -96,6 +96,8 @@ set the ~vertico-sort-override-function~.
 
 * Candidate display transformations, custom highlighting
 
+The candidate formatting function can be advised in order to transform the candidates before they are displayed. The transform functions can then be set via the =vertico-multiform= mechanism.
+
 #+begin_src emacs-lisp
 (defvar +vertico-transform-functions nil)
 
