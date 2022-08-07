@@ -94,9 +94,16 @@ set the ~vertico-sort-override-function~.
            (seq-remove (lambda (x) (string-suffix-p "/" x)) files)))
 #+end_src
 
-* Candidate display transformations, custom highlighting
+* Candidate display transformations, custom candidate highlighting
 
-The candidate formatting function can be advised in order to transform the candidates before they are displayed. The transform functions can then be set via the =vertico-multiform= mechanism.
+You can customise the highlighting of completion candidates based on completion
+category. For example those coming from ivy/counsel maybe missing the ability to
+visually distinguish directories from files in ~counsel-find-file~. You can set up
+something similar with vertico.
+
+** Alternative 1 using vertico-multiform (Recommended)
+
+We advise the candidate formatting functionin order to transform the candidates before they are displayed. The transform functions can then be configured via the general =vertico-multiform= mechanism.
 
 #+begin_src emacs-lisp
 (defvar +vertico-transform-functions nil)
@@ -119,22 +126,19 @@ The candidate formatting function can be advised in order to transform the candi
          (+vertico-transform-functions . +vertico-highlight-directory))))
 #+end_src
 
-* Customize highlighting based on completion-category
-You can customise the highlighting of completion candidates based on completion
-category. For example those coming from ivy/counsel maybe missing the ability to
-visually distinguish directories from files in ~counsel-find-file~. You can set up
-something similar with vertico.
+** Alternative 2: Using an alist and the completion category
+
+Here we don't use the =vertico-multiform= mechanism. Instead we introduce an alist with the completion category as key.
 
 #+begin_src emacs-lisp
-  (defun +completion-category-highlight-files (cand)
-    (let ((len (length cand)))
-      (when (and (> len 0)
-                 (eq (aref cand (1- len)) ?/))
-        (add-face-text-property 0 len 'dired-directory 'append cand)))
-    cand)
+  (defun +vertico-highlight-directory (file)
+    "Highlight FILE if it ends with a slash."
+    (if (string-suffix-p "/" file)
+        (propertize file 'face 'marginalia-file-priv-dir)
+      file))
 
   (defvar +completion-category-hl-func-overrides
-    `((file . ,#'+completion-category-highlight-files))
+    `((file . ,#'+vertico-highlight-directory))
     "Alist mapping category to highlight functions.")
 
   (advice-add #'vertico--arrange-candidates :around
