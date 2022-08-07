@@ -113,7 +113,7 @@ set the ~vertico-sort-override-function~.
 
 (setq vertico-multiform-commands
       '(("find-file" flat
-         (vertico-sort-function . +vertico-directories-first)
+         (vertico-sort-function . sort-directories-first)
          (+vertico-transform-functions . +vertico-highlight-directory))))
 #+end_src
 
