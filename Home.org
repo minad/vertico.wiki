@@ -94,6 +94,29 @@ set the ~vertico-sort-override-function~.
            (seq-remove (lambda (x) (string-suffix-p "/" x)) files)))
 #+end_src
 
+* Candidate display transformations, custom highlighting
+
+#+begin_src emacs-lisp
+(defvar +vertico-transform-functions nil)
+
+(defun +vertico-transform (args)
+  (dolist (fun (ensure-list +vertico-transform-functions) args)
+    (setcar args (funcall fun (car args)))))
+
+(advice-add #'vertico--format-candidate :filter-args #'+vertico-transform)
+
+(defun +vertico-highlight-directory (file)
+  "Highlight FILE if it ends with a slash."
+  (if (string-suffix-p "/" file)
+      (propertize file 'face 'marginalia-file-priv-dir)
+    file))
+
+(setq vertico-multiform-commands
+      '(("find-file" flat
+         (vertico-sort-function . +vertico-directories-first)
+         (+vertico-transform-functions . +vertico-highlight-directory))))
+#+end_src
+
 * Customize highlighting based on completion-category
 You can customise the highlighting of completion candidates based on completion
 category. For example those coming from ivy/counsel maybe missing the ability to
