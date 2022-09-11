@@ -337,42 +337,64 @@ Binding this function to =TAB= in =vertico-map= temporarily disables vertico whi
       (vertico-insert)))
 #+end_src
 
-* Using =prescient.el=
+* Using =prescient.el= filtering and sorting
 
-[[https://github.com/radian-software/prescient.el][prescient.el]] is a sorting 
-and filtering package.  =prescient.el='s filtering feature cannot currently 
-be used with Vertico, as =prescient.el= is not implemented as a 
-completion style (unlike Orderless).
+[[https://github.com/radian-software/prescient.el][prescient.el]] is a sorting and filtering package. An example configuration is
+provided at the end of this section.
+
+Recently, =prescient.el= added a completion style that can be used in the user
+option ~completion-styles~.  It is similar in function to Orderless.
+When using the =prescient= style, as with =orderless=, it is recommended to keep
+the =basic= style after to better support certain dynamic completion tables.
 
 Sorting in =prescient.el= is based on /frecency/, a combination of frequency and
-recency. Unlike Vertico's default sorting method, which uses a command's
+recency.  Unlike Vertico's default sorting method, which uses a command's
 minibuffer history, with =prescient.el=, all commands (except for those
 specifying their own sort order) are sorted in the same way, using the same
-frecency history.  For example, A candidate chosen in command ~foo1~ using
+frecency rankings.  For example, a candidate chosen in command ~foo1~ using
 history variable ~foo1-hist~ will be sorted near the top when running command
 ~foo2~ using history variable ~foo2-hist~.
 
-Sorting is performed by the function ~prescient-sort~, which can be used as
-Vertico's sort function.  In order to make =prescient.el= remember a string, it
-must be passed to the function ~prescient-remember~.  For most cases, it is
-sufficient to advise the command ~vertico-insert~ (which is used by
-~vertico-exit~).  This will not record the submission of arbitrary input using
-=M-RET=, but such arbitrary input usually does not occur in candidate lists
-anyway.
+In Emacs 27+, the =prescient= completion style can optionally modify unsorted
+completion tables to instead use the function ~prescient-completion-sort~.  This
+can be enabled by setting the user option ~prescient-completion-enable-sort~ to
+a non-nil value. This behavior is _disabled_ by default, as it can lead to
+redundant sorting in some completion UIs.
 
-The below code enables ~prescient.el~ sorting for Vertico:
+In Vertico, it is better to leave that option off and instead set the user
+option ~vertico-sort-function~ to the function ~prescient-completion-sort~.
+This function uses frecency sorting for all candidates and, when the =prescient=
+completion style is active, allows for sorting fully matched candidates before
+partially matched candidates.
+
+In order to make =prescient.el= remember a string, it must be passed to the
+function ~prescient-remember~.  For most cases, it is sufficient to advise the
+command ~vertico-insert~ (which is used by ~vertico-exit~).  This will not
+record the submission of arbitrary input using =M-RET=, but such arbitrary input
+usually does not occur in candidate lists anyway.
+
+Below is an example configuration.  Some of the below is the default behavior
+and is only included as an example.
 
 #+begin_src emacs-lisp
-  (autoload 'prescient-sort "prescient")
-  (setq vertico-sort-function #'prescient-sort)
+  ;; Enable the completion style.
+  (setq completion-styles '(prescient basic))
+
+  ;; Use `prescient-completion-sort' after filtering.
+  (setq vertico-sort-function #'prescient-completion-sort)
+
+  ;; Make `prescient.el' remember the chosen candidates.
   (advice-add #'vertico-insert :after
               (lambda () (prescient-remember (vertico--candidate))))
+
+  ;; Configure `prescient.el' filtering to your liking.
+  (setq prescient-filter-method '(literal initialism prefix regexp)
+        prescient-use-char-folding t
+        prescient-use-case-folding 'smart
+        prescient-sort-full-matches-first t ; Works well with `initialism'.
+        prescient-sort-length-enable t)
+
+  ;; Save recency and frequency rankings to disk, which let them become better
+  ;; over time.
   (prescient-persist-mode 1)
 #+end_src
-
-The above mode ~prescient-persist-mode~ causes =prescient.el='s history to be
-saved to disk, allowing the sorting to improve over a longer period of time.
-
-Because filtering with =prescient.el= is not supported, certain sorting features
-that rely on both sorting and filtering, such as 
-~prescient-sort-full-matches-first~, are not supported.
