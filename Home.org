@@ -103,7 +103,7 @@ something similar with vertico.
 
 ** Alternative 1 using vertico-multiform (Recommended)
 
-We advise the candidate formatting functionin order to transform the candidates before they are displayed. The transform functions can then be configured via the general =vertico-multiform= mechanism.
+We advise the candidate formatting function in order to transform the candidates before they are displayed. The transform functions can then be configured via the general =vertico-multiform= mechanism.
 
 #+begin_src emacs-lisp
 (defvar +vertico-transform-functions nil)
