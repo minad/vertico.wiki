@@ -1,4 +1,5 @@
 #+title: Migrating  from Selectrum to Vertico
+#+date: <2022-09-17>
 
 Both Selectrum and Vertico are completion user interfaces that, by default,
 present candidates as vertical columns in the minibuffer.
@@ -6,8 +7,8 @@ present candidates as vertical columns in the minibuffer.
 As Selectrum was developed, it became clear that for certain cases, Selectrum
 did not closely enough mimic how Emacs's default completion UI worked.  This can
 be seen in Selectrum's issue tracker especially regarding text properties
-(sometimes returned, sometimes not)[fn:1] and dynamic candidate-producing
-functions (instead of just lists of candidates)[fn:2].  Many of these issues
+(sometimes returned, sometimes not) [fn:1] and dynamic candidate-producing
+functions (instead of just lists of candidates) [fn:2].  Many of these issues
 have been fixed, but not all.
 
 Vertico began as an experiment in fixing the support of dynamic completion
@@ -228,20 +229,21 @@ Buffer.  Where the buffer is displayed is configured using
 
 * Footnotes
 
-[fn:1] https://github.com/radian-software/selectrum/issues/180#issuecomment-675390429
+[fn:1]
+[[https://github.com/radian-software/selectrum/issues/180#issuecomment-675390429]]
 
-[fn:2] https://github.com/radian-software/selectrum/issues/114
+[fn:2] [[https://github.com/radian-software/selectrum/issues/114]]
 
 [fn:3] "Dynamic" means that candidates are produced based on user input.  One
 example of dynamic completion is the package AMX, which includes command
 bindings in the candidate itself (not as annotations) but can still fallback and
 match a plain command name by using ~completion-table-in-turn~.  This came up in
-https://github.com/radian-software/selectrum/issues/211.
+[[https://github.com/radian-software/selectrum/issues/211]].
 
-[fn:4] https://github.com/radian-software/selectrum/issues/598#issuecomment-1121682815
+[fn:4] [[https://github.com/radian-software/selectrum/issues/598#issuecomment-1121682815]]
 
-[fn:5] https://www.gnu.org/software/emacs/manual/html_node/emacs/Icomplete.html
+[fn:5] [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Icomplete.html]]
 
-[fn:6] https://github.com/minad/vertico/issues/237
+[fn:6] [[https://github.com/minad/vertico/issues/237]]
 
 #  LocalWords:  Vertico's sexps
