@@ -7,18 +7,18 @@ present candidates as vertical columns in the minibuffer.
 As Selectrum was developed, it became clear that for certain cases, Selectrum
 did not closely enough mimic how Emacs's default completion UI worked.  This can
 be seen in Selectrum's issue tracker especially regarding text properties
-(sometimes returned, sometimes not) [fn:1] and dynamic candidate-producing
-functions (instead of just lists of candidates) [fn:2].  Many of these issues
+([[https://github.com/radian-software/selectrum/issues/180#issuecomment-675390429][sometimes returned, sometimes not]]) and dynamic candidate-producing
+functions ([[https://github.com/radian-software/selectrum/issues/114][instead of just lists of candidates]]).  Many of these issues
 have been fixed, but not all.
 
-Vertico began as an experiment in fixing the support of dynamic completion
-tables[fn:3] in Selectrum.[fn:4]  However, it turned out to be easier to just
+Vertico [[https://github.com/radian-software/selectrum/issues/598#issuecomment-1121682815][began as an experiment]] in fixing the support of dynamic completion
+tables in Selectrum.  However, in the end, it was easier to just
 make a new package that more closely complied with Emacs's expectations. In many
-ways, Vertico's implementation works like that of the built-in Icomplete.[fn:5]
+ways, Vertico's implementation works like that of the built-in [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Icomplete.html][Icomplete]].
 It is /by design/ meant to work better.
 
-There is a current investigation into whether it is reasonable to deprecate
-Selectrum in Vertico, given the above.[fn:6] This document tries to describe
+There is a [[https://github.com/minad/vertico/issues/237][current investigation]] into whether it is reasonable to deprecate
+Selectrum in favor of Vertico, given the above. This document tries to describe
 things of interest when moving from Selectrum to Vertico.
 
 # TOC made with package "toc-org".
@@ -182,7 +182,12 @@ sexps, the closest Vertico command is one that deletes directories or words.
 |--------------------------------------+----------------------------|
 | selectrum-fix-vertical-window-height | vertico-resize             |
 | selectrum-max-window-height          | vertico-count              |
+
+
+| Selectrum                            | Vertico                    |
+|--------------------------------------+----------------------------|
 | selectrum-multiline-display-settings | vertico-multiline          |
+
 
 | Selectrum                            | Vertico                    |
 |--------------------------------------+----------------------------|
@@ -192,10 +197,10 @@ sexps, the closest Vertico command is one that deletes directories or words.
 ** Display Styles
 
 To replace ~selectrum-display-styles~, see extensions like Vertico Flat, Vertico
-Grid, Vertico Unobtrusive.
+Grid, Vertico Reverse, and Vertico Unobtrusive.
 
-#+caption: Enabling Vertico Flat.
 #+begin_src emacs-lisp
+  ;; Enabling Vertico Flat. 
   (require 'vertico-flat)
   (vertico-flat-mode 1)
 #+end_src
@@ -204,8 +209,8 @@ There is no command like ~selectrum-cycle-display-style~, but individual styles
 can be cycled using the extension Vertico Multiform, as shown in the Vertico
 readme.
 
-#+caption: Using the Vertico Multiform commands.
 #+begin_src emacs-lisp
+  ;; Using the Vertico Multiform commands.
   (require 'vertico-multiform)
   (vertico-multiform-mode 1)
   (define-key vertico-map "\M-V" #'vertico-multiform-vertical)
@@ -218,32 +223,13 @@ readme.
 ** Displaying Candidates Outside of the Minibuffer
 
 To display candidates outside of the minibuffer, use the extension Vertico
-Buffer.  Where the buffer is displayed is configured using
-~vertico-buffer-display-action~, Vertico's version of
-~selectrum-display-action~.
+Buffer.
 
 #+begin_src emacs-lisp
   (require 'vertico-buffer)
   (vertico-buffer-mode 1)
 #+end_src
 
-* Footnotes
-
-[fn:1]
-[[https://github.com/radian-software/selectrum/issues/180#issuecomment-675390429]]
-
-[fn:2] [[https://github.com/radian-software/selectrum/issues/114]]
-
-[fn:3] "Dynamic" means that candidates are produced based on user input.  One
-example of dynamic completion is the package AMX, which includes command
-bindings in the candidate itself (not as annotations) but can still fallback and
-match a plain command name by using ~completion-table-in-turn~.  This came up in
-[[https://github.com/radian-software/selectrum/issues/211]].
-
-[fn:4] [[https://github.com/radian-software/selectrum/issues/598#issuecomment-1121682815]]
-
-[fn:5] [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Icomplete.html]]
-
-[fn:6] [[https://github.com/minad/vertico/issues/237]]
-
-#  LocalWords:  Vertico's sexps
+| Selectrum                | Vertico                       |
+|--------------------------+-------------------------------|
+| selectrum-display-action | vertico-buffer-display-action |
