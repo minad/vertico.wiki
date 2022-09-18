@@ -6,7 +6,7 @@ present candidates as vertical columns in the minibuffer.
 
 As Selectrum was developed, it became clear that for certain cases, Selectrum
 did not closely enough mimic how Emacs's default completion UI worked.  This can
-be seen in Selectrum's issue tracker especially regarding text properties
+be seen in Selectrum's issue tracker, especially regarding text properties
 ([[https://github.com/radian-software/selectrum/issues/180#issuecomment-675390429][sometimes returned, sometimes not]]) and dynamic candidate-producing
 functions ([[https://github.com/radian-software/selectrum/issues/114][instead of just lists of candidates]]).  Many of these issues
 have been fixed, but not all.
