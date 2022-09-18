@@ -4,62 +4,52 @@
 Both Selectrum and Vertico are completion user interfaces that, by default,
 present candidates as vertical columns in the minibuffer.
 
-As Selectrum was developed, it became clear that for certain cases, Selectrum
-did not closely enough mimic how Emacs's default completion UI worked.  This can
-be seen in Selectrum's issue tracker, especially regarding text properties
-([[https://github.com/radian-software/selectrum/issues/180#issuecomment-675390429][sometimes returned, sometimes not]]) and dynamic candidate-producing
-functions ([[https://github.com/radian-software/selectrum/issues/114][instead of just lists of candidates]]).  Many of these issues
-have been fixed, but not all.
+As Selectrum was developed, it became clear that, Selectrum did not closely
+enough follow the Emacs completion APIs, which leads to problems in certain
+cases. Instead Selectrum uses its own filtering pipeline which deviates from the
+builtin Emacs mechanism using completion styles. This can be seen in the
+Selectrum issue tracker, especially regarding dynamic completion tables ([[https://github.com/radian-software/selectrum/issues/114][instead
+of just lists of candidates]]), which are widespread throughout the Emacs code
+base but unsupported by Selectrum. Examples for dynamic completion tables
+include ~completion-table-dynamic~, ~completion-table-in-turn~,
+~completing-read-multiple~ or ~completion-file-name-table~, which underlies
+~find-file~.
 
-Vertico [[https://github.com/radian-software/selectrum/issues/598#issuecomment-1121682815][began as an experiment]] in fixing the support of dynamic completion
-tables in Selectrum.  However, in the end, it was easier to just
-make a new package that more closely complied with Emacs's expectations. In many
-ways, Vertico's implementation works like that of the built-in [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Icomplete.html][Icomplete]].
-It is /by design/ meant to work better.
+Vertico [[https://github.com/radian-software/selectrum/issues/598#issuecomment-1121682815][began as a prototype]] in fixing the support of dynamic completion tables
+in Selectrum. However, in the end, it turned out to be easier, to just create a
+new package out of the prototype instead of fixing Selectrum, which would have
+grown further in complexity and size. In many ways, Vertico works like that of
+the built-in [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Icomplete.html][Icomplete]]. It is /by design/ meant to work better and focuses on
+compatibility with all Emacs completion commands.
 
-There is a [[https://github.com/minad/vertico/issues/237][current investigation]] into whether it is reasonable to deprecate
-Selectrum in favor of Vertico, given the above. This document tries to describe
+Against this backdrop, there is a [[https://github.com/minad/vertico/issues/237][current issue]] where the deprecation of
+Selectrum in favor of Vertico is discussed. This document tries to describe
 things of interest when moving from Selectrum to Vertico.
 
-# TOC made with package "toc-org".
-* Table of Contents :toc:
-- [[#loading-verticos-extensions][Loading Vertico's Extensions]]
-- [[#sorting-and-filtering][Sorting and Filtering]]
-  - [[#using-prescientel-in-vertico][Using =prescient.el= in Vertico]]
-  - [[#completion-styles][Completion Styles]]
-- [[#faces][Faces]]
-- [[#repeating-completion-sessions][Repeating Completion Sessions]]
-- [[#quick-selection-and-key-bindings][Quick Selection and Key Bindings]]
-  - [[#mouse-use][Mouse Use]]
-- [[#handling-directories-specially][Handling Directories Specially]]
-- [[#formatting-candidate-display-and-window-configuration][Formatting, Candidate Display, and Window Configuration]]
-  - [[#display-styles][Display Styles]]
-  - [[#displaying-candidates-outside-of-the-minibuffer][Displaying Candidates Outside of the Minibuffer]]
+* Loading Vertico Extensions
 
-* Loading Vertico's Extensions
-
-Some features that are in base Selectrum are written as extensions in Vertico.
-These extensions are already in the ~load-path~ when installed via =package.el=.
-When Vertico is installed via =straight.el=, the directory containing these
-packages must be added to ~load-path~ manually.
+Some Vertico features are written as extensions in Vertico. These extensions are
+installed automatically via =package.el= as part of the package from GNU ELPA.
+When Vertico is installed via =straight.el=, straight must be told explicitly
+about this extension directory:
 
 #+begin_src emacs-lisp
-  (let* ((vertico-dir   (file-name-directory (locate-library "vertico.el")))
-         (extension-dir (expand-file-name "extensions" vertico-dir)))
-    (add-to-list 'load-path extension-dir))
+  (use-package vertico
+    :straight (:files (:defaults "extensions/*"))
+    :init
+    (vertico-mode))
 #+end_src
 
-The individual extensions should be ~require~-ed /after/ Vertico is loaded, such
-as with ~with-eval-after-load~.
+The individual extensions specify autoloads for the exposed commands, such that
+they can be used directly.
 
 * Sorting and Filtering
 
 ** Using =prescient.el= in Vertico
 
 As of recently, using =prescient.el= for sorting and filtering both work in
-Vertico.  The only kink is that advice is required to make =prescient.el=
-remember the chosen candidate.  There is currently no hook that can run
-~prescient-remember~.
+Vertico.  An advice is required to make =prescient.el= remember the chosen
+candidate. The advice must call ~prescient-remember~.
 
 Currently, there is no =vertico-prescient= package as there is for Selectrum and
 Company.  Instead, instructions for setting up =prescient.el= for Vertico is
@@ -67,18 +57,17 @@ given on [[https://github.com/minad/vertico/wiki#using-prescientel-filtering-and
 
 ** Completion Styles
 
-Selectrum (by default) and Vertico uses Emacs's completion styles.  See the
+Selectrum (by default) and Vertico uses completion styles.  See the
 variable ~completion-styles~.
 
 * Faces
 
-Vertico does not have a direct counterpart for all of Selectrum's faces.
-For some things, it just uses Emacs's built-in completion faces.
-Some of these faces are only available after loading the extension,
-such as the faces =vertico-quick1= and =vertico-quick2= from Vertico Quick.
+Here we list the counterparts of faces used in Vertico and Selectru. For
+annotations Vertico just uses the built-in completion faces. The =vertico-quick=
+and =vertico-indexed= faces are defined by their respective extensions.
 
-| Selectrum                         | Vertico                   |
-|-----------------------------------+---------------------------|
+| Selectrum                       | Vertico                 |
+|---------------------------------+-------------------------|
 | =selectrum-completion-annotation= | =completions-annotations= |
 | =selectrum-completion-docsig=     | =completions-annotations= |
 | =selectrum-current-candidate=     | =vertico-current=         |
@@ -87,17 +76,16 @@ such as the faces =vertico-quick1= and =vertico-quick2= from Vertico Quick.
 | =selectrum-mouse-highlight=       | =vertico-mouse=           |
 | =selectrum-quick-keys-highlight=  | =vertico-quick1=          |
 | =selectrum-quick-keys-match=      | =vertico-quick2=          |
-| None. Uses =minibuffer-prompt=.   | =vertico-indexed=         |
+| =minibuffer-prompt=               | =vertico-indexed=         |
 
 
 * Repeating Completion Sessions
 
-To replace the command ~selectrum-repeat~, see the Vertico extension Vertico
-Repeat.
+To replace the command ~selectrum-repeat~, see the Vertico extension
+=vertico-repeat.el=.
 
 #+begin_src emacs-lisp
-  (require 'vertico-repeat)
-  (define-key mode-specific-map "r" #'vertico-repeat)
+  (global-set-key "\M-R" #'vertico-repeat)
   (add-hook 'minibuffer-setup-hook #'vertico-repeat-save)
   ;; (with-eval-after-load 'savehist
   ;;   (add-to-list 'savehist-additional-variables 'vertico-repeat-history))
@@ -107,44 +95,39 @@ Repeat.
 
 For the related faces, see the section [[*Faces][Faces]].
 
-To replace the user option ~selectrum-show-indices~, see the extension Vertico
-Indexed.  Enabling ~vertico-indexed-mode~ will advise the commands
-~vertico-insert~, ~vertico-exit~, and ~vertico-directory-enter~ to accept
-numeric prefix arguments.  By default, Vertico starts indexing at 0, while
-Selectrum starts at 1.
+To replace the user option ~selectrum-show-indices~, see the extension
+=vertico-indexed.el=. Enabling ~vertico-indexed-mode~ will advise the commands
+~vertico-insert~, ~vertico-exit~, and ~vertico-directory-enter~ to accept numeric
+prefix arguments. By default, Vertico starts indexing at 0, while Selectrum
+starts at 1.
 
 #+begin_src emacs-lisp
-  (require 'vertico-indexed)
   (vertico-indexed-mode 1)
-  (setq vertico-index-start 1) ; Available in development version.
+  (setq vertico-index-start 1)
 #+end_src
 
 To replace the commands ~selectrum-quick-select~ and ~selectrum-quick-insert~,
-use the extension Vertico Quick.
+use the extension =vertico-quick.el=.
 
 #+begin_src emacs-lisp
-  ;; Note: No mode to enable.  This extension only defines commands.
-  (require 'vertico-quick)
+  ;; Note: No separate mode.  This extension only defines commands.
   (define-key vertico-map (kbd "M-i") #'vertico-quick-insert)
   (define-key vertico-map (kbd "M-m") #'vertico-quick-exit)
 #+end_src
-
 
 Other user options are:
 
 | Selectrum                | Vertico       |
 |--------------------------+---------------|
 | selectrum-cycle-movement | vertico-cycle |
-|                          |               |
 
 ** Mouse Use
 
-Selectrum enables using the mouse to select candidates by default.  In Vertico,
-that is done by the extension Vertico Mouse.  The bindings are the same: left
+Selectrum enables using the mouse to select candidates by default. In Vertico,
+that is done by the extension =vertico-mouse.el=. The bindings are the same: left
 click for selection, right click for insertion.
 
 #+begin_src emacs-lisp
-  (require 'vertico-mouse)
   (vertico-mouse-mode 1)
 #+end_src
 
@@ -155,36 +138,37 @@ higher priority than the keymap of the propertized candidates.
 
 There is no equivalent of ~selectrum-files-select-input-dirs~.
 
-The extension Vertico Directory provides commands for better editing directories
-on the input line.  While Selectrum provides a command to delete directories or
-sexps, the closest Vertico command is one that deletes directories or words.
+The extension =vertico-directory.el= provides commands for better editing
+directories on the input line. While Selectrum provides a command to delete
+directories or sexps, the closest Vertico command deletes directories or words.
 
-NOTE: In Selectrum, ~selectrum-backward-kill-sexp~ will always delete back to
-the previous directory separator.  The Vertico command will only trigger when
-point is immediately after the directory separator.
+NOTE: In Selectrum, ~selectrum-backward-kill-sexp~ will always delete back to the
+previous directory separator. The Vertico command matches the Ido behavior. It
+will only trigger when point is immediately after the directory separator.
 
 #+begin_src emacs-lisp
-  (require 'vertico-directory)
   (define-key vertico-map (kbd "M-<DEL>") #'vertico-directory-delete-word)
 #+end_src
 
 * Formatting, Candidate Display, and Window Configuration
 
-| Selectrum                            | Vertico                    |
-|--------------------------------------+----------------------------|
-| selectrum-fix-vertical-window-height | vertico-resize             |
-| selectrum-max-window-height          | vertico-count              |
+The following configuration variables have direct correspondences in both UIs.
+
+| Selectrum                            | Vertico        |
+|--------------------------------------+----------------|
+| selectrum-fix-vertical-window-height | vertico-resize |
+| selectrum-max-window-height          | vertico-count  |
 
 
-| Selectrum                            | Vertico                    |
-|--------------------------------------+----------------------------|
-| selectrum-multiline-display-settings | vertico-multiline          |
+| Selectrum                            | Vertico           |
+|--------------------------------------+-------------------|
+| selectrum-multiline-display-settings | vertico-multiline |
 
 
-| Selectrum                            | Vertico                    |
-|--------------------------------------+----------------------------|
-| selectrum-count-style                | vertico-count-format       |
-| selectrum-show-indices               | See Vertico Indexed above. |
+| Selectrum              | Vertico              |
+|------------------------+----------------------|
+| selectrum-count-style  | vertico-count-format |
+| selectrum-show-indices | vertico-indexed-mode |
 
 ** Display Styles
 
@@ -193,17 +177,15 @@ Grid, Vertico Reverse, and Vertico Unobtrusive.
 
 #+begin_src emacs-lisp
   ;; Enabling Vertico Flat.
-  (require 'vertico-flat)
   (vertico-flat-mode 1)
 #+end_src
 
 There is no command like ~selectrum-cycle-display-style~, but individual styles
-can be cycled using the extension Vertico Multiform, as shown in the Vertico
-readme.
+can be toggled using the flexible extension =vertico-multiform.el=, as shown in
+the Vertico manual.
 
 #+begin_src emacs-lisp
   ;; Using the Vertico Multiform commands.
-  (require 'vertico-multiform)
   (vertico-multiform-mode 1)
   (define-key vertico-map "\M-V" #'vertico-multiform-vertical)
   (define-key vertico-map "\M-G" #'vertico-multiform-grid)
@@ -214,11 +196,11 @@ readme.
 
 ** Displaying Candidates Outside of the Minibuffer
 
-To display candidates outside of the minibuffer, use the extension Vertico
-Buffer.
+To display candidates outside of the minibuffer, use the extension
+=vertico-buffer.el=.
 
 #+begin_src emacs-lisp
-  (require 'vertico-buffer)
+  ;; Enable buffer display
   (vertico-buffer-mode 1)
 #+end_src
 
