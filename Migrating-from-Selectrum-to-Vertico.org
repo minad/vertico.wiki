@@ -35,7 +35,6 @@ things of interest when moving from Selectrum to Vertico.
 - [[#formatting-candidate-display-and-window-configuration][Formatting, Candidate Display, and Window Configuration]]
   - [[#display-styles][Display Styles]]
   - [[#displaying-candidates-outside-of-the-minibuffer][Displaying Candidates Outside of the Minibuffer]]
-- [[#footnotes][Footnotes]]
 
 * Loading Vertico's Extensions
 
@@ -160,20 +159,13 @@ The extension Vertico Directory provides commands for better editing directories
 on the input line.  While Selectrum provides a command to delete directories or
 sexps, the closest Vertico command is one that deletes directories or words.
 
+NOTE: In Selectrum, ~selectrum-backward-kill-sexp~ will always delete back to
+the previous directory separator.  The Vertico command will only trigger when
+point is immediately after the directory separator.
+
 #+begin_src emacs-lisp
   (require 'vertico-directory)
-
-  ;; NOTE: A PR is open to add this command to the extension.
-  (defun my-vertico-directory-delete-sexp (&optional n)
-    "Delete N directories or sexps before point."
-    (interactive "p")
-    (unless (vertico-directory-up n)
-      (let ((pt (point)))
-        (backward-sexp n)
-        (delete-region pt (point)))))
-
-  (define-key vertico-map (kbd "C-M-DEL") #'my-vertico-directory-delete-sexp)
-  (define-key vertico-map (kbd "C-M-<backspace>") #'my-vertico-directory-delete-sexp)
+  (define-key vertico-map (kbd "M-<DEL>") #'vertico-directory-delete-word)
 #+end_src
 
 * Formatting, Candidate Display, and Window Configuration
@@ -200,7 +192,7 @@ To replace ~selectrum-display-styles~, see extensions like Vertico Flat, Vertico
 Grid, Vertico Reverse, and Vertico Unobtrusive.
 
 #+begin_src emacs-lisp
-  ;; Enabling Vertico Flat. 
+  ;; Enabling Vertico Flat.
   (require 'vertico-flat)
   (vertico-flat-mode 1)
 #+end_src
