@@ -4,9 +4,9 @@
 Both Selectrum and Vertico are completion user interfaces that, by default,
 present candidates as vertical columns in the minibuffer.
 
-As Selectrum was developed, it became clear that, Selectrum did not closely
-enough follow the Emacs completion APIs, which leads to problems in certain
-cases. Instead Selectrum uses its own filtering pipeline which deviates from the
+During the development of Selectrum, it became clear that, Selectrum did not
+closely enough follow the Emacs completion APIs, which leads to problems in
+certain cases. Selectrum uses its own filtering pipeline which deviates from the
 builtin Emacs mechanism using completion styles. This can be seen in the
 Selectrum issue tracker, especially regarding dynamic completion tables ([[https://github.com/radian-software/selectrum/issues/114][instead
 of just lists of candidates]]), which are widespread throughout the Emacs code
@@ -16,8 +16,8 @@ include ~completion-table-dynamic~, ~completion-table-in-turn~,
 ~find-file~.
 
 Vertico [[https://github.com/radian-software/selectrum/issues/598#issuecomment-1121682815][began as a prototype]] in fixing the support of dynamic completion tables
-in Selectrum. However, in the end, it turned out to be easier, to just create a
-new package out of the prototype instead of fixing Selectrum, which would have
+in Selectrum. However, in the end, it turned out to be easier, to package up the
+prototype as a new package Vertico instead of fixing Selectrum, which would have
 grown further in complexity and size. In many ways, Vertico works like that of
 the built-in [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Icomplete.html][Icomplete]]. It is /by design/ meant to work better and focuses on
 compatibility with all Emacs completion commands.
@@ -47,13 +47,12 @@ they can be used directly.
 
 ** Using =prescient.el= in Vertico
 
-As of recently, using =prescient.el= for sorting and filtering both work in
-Vertico.  An advice is required to make =prescient.el= remember the chosen
-candidate. The advice must call ~prescient-remember~.
-
-Currently, there is no =vertico-prescient= package as there is for Selectrum and
-Company.  Instead, instructions for setting up =prescient.el= for Vertico is
-given on [[https://github.com/minad/vertico/wiki#using-prescientel-filtering-and-sorting][another page in the Vertico wiki]].
+Prescient recently got completion styles support and as such can be used for
+both sorting and filtering in Vertico. Currently, there is no =vertico-prescient=
+package as there is for Selectrum and Company. Instead, instructions for setting
+up =prescient.el= for Vertico is given on [[https://github.com/minad/vertico/wiki#using-prescientel-filtering-and-sorting][another page in the Vertico wiki]]. Note
+that ~prescient-remember~ must be called by an advice to ~vertico-insert~ such that
+Prescient remembers the chosen candidates.
 
 ** Completion Styles
 
