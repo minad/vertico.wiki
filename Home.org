@@ -413,7 +413,7 @@ and is only included as an example.
     (when (>= vertico--index 0)
       (prescient-remember
        (substring-no-properties
-        (nth vertico--index vertico--candidates)))))
+        (nth vertico--index vertico--candidates))))
   (advice-add #'vertico-insert :after #'vertico-prescient-remember)
 
   ;; Configure `prescient.el' filtering to your liking.

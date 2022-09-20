@@ -49,10 +49,8 @@ they can be used directly.
 
 Prescient recently got completion styles support and as such can be used for
 both sorting and filtering in Vertico. Currently, there is no =vertico-prescient=
-package as there is for Selectrum and Company. Instead, instructions for setting
-up =prescient.el= for Vertico is given on [[https://github.com/minad/vertico/wiki#using-prescientel-filtering-and-sorting][another page in the Vertico wiki]]. Note
-that ~prescient-remember~ must be called by an advice to ~vertico-insert~ such that
-Prescient remembers the chosen candidates.
+package as there is for Selectrum and Company. Instead instructions for setting
+up =prescient.el= for Vertico are given on [[https://github.com/minad/vertico/wiki#using-prescientel-filtering-and-sorting][another page in the Vertico wiki]].
 
 ** Completion Styles
 
