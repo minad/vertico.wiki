@@ -1,8 +1,13 @@
-Vertico offers a set of small [[https://github.com/minad/vertico/tree/main/extensions][extension packages]], which are included in the Vertico package. They can also be installed individually, e.g., only vertico.el and vertico-directory.el. Here we document a few additional tweaks and helpful commands, which can be added to user configurations.
+Vertico offers a set of small [[https://github.com/minad/vertico/tree/main/extensions][extension packages]], which are included in the
+Vertico package. They can also be installed individually, e.g., only vertico.el
+and vertico-directory.el. Here we document a few additional tweaks and helpful
+commands, which can be added to user configurations.
 
 * Restrict the set of candidates
 
-If you use [[https://github.com/oantolin/orderless][Orderless]] you can restrict the set of candidates to the currently visible candidates. This functionality is present in Ivy and bound to the key S-SPC. In Vertico we can use this small command:
+If you use [[https://github.com/oantolin/orderless][Orderless]] you can restrict the set of candidates to the currently
+visible candidates. This functionality is present in Ivy and bound to the key
+S-SPC. In Vertico we can use this small command:
 
 #+begin_src emacs-lisp
 (defun +vertico-restrict-to-matches ()
@@ -33,7 +38,8 @@ If you use [[https://github.com/oantolin/orderless][Orderless]] you can restrict
 
 * Adjust number of visible candidates when buffer is resized
 
-When resizing the minibuffer (e.g., via the mouse), adjust the number of visible candidates in Vertico automatically.
+When resizing the minibuffer (e.g., via the mouse), adjust the number of visible
+candidates in Vertico automatically.
 
 #+begin_src emacs-lisp
 (defun vertico-resize--minibuffer ()
@@ -103,7 +109,9 @@ something similar with vertico.
 
 ** Alternative 1 using vertico-multiform (Recommended)
 
-We advise the candidate formatting function in order to transform the candidates before they are displayed. The transform functions can then be configured via the general =vertico-multiform= mechanism.
+We advise the candidate formatting function in order to transform the candidates
+before they are displayed. The transform functions can then be configured via
+the general =vertico-multiform= mechanism.
 
 #+begin_src emacs-lisp
 (defvar +vertico-transform-functions nil)
@@ -128,7 +136,8 @@ We advise the candidate formatting function in order to transform the candidates
 
 ** Alternative 2: Using an alist and the completion category
 
-Here we don't use the =vertico-multiform= mechanism. Instead we introduce an alist with the completion category as key.
+Here we don't use the =vertico-multiform= mechanism. Instead we introduce an alist
+with the completion category as key.
 
 #+begin_src emacs-lisp
 (defun +vertico-highlight-directory (file)
@@ -150,7 +159,8 @@ Here we don't use the =vertico-multiform= mechanism. Instead we introduce an ali
 (advice-add #'vertico--format-candidate :filter-args #'+completion-category-hl-candidate)
 #+end_src
 
-And the following could be added to the previous code to highlight enabled modes in the command palette (=M-x=).
+And the following could be added to the previous code to highlight enabled modes
+in the command palette (=M-x=).
 
 #+begin_src elisp
 (defun +completion-category-highlight-commands (cand)
@@ -167,7 +177,11 @@ And the following could be added to the previous code to highlight enabled modes
 
 * Useful commands from outside minibuffer
 
-These are useful if you start doing something in the minibuffer and go to another window before the minibuffer command is finished; eg if you're using ~consult-line~ to move around to different search matches, but also edit the buffer being searched. These commands probably work with other styles of minibuffer in addition to vertico.
+These are useful if you start doing something in the minibuffer and go to
+another window before the minibuffer command is finished; eg if you're using
+~consult-line~ to move around to different search matches, but also edit the
+buffer being searched. These commands probably work with other styles of
+minibuffer in addition to vertico.
 
 #+begin_src emacs-lisp
 (defun down-from-outside ()
@@ -206,7 +220,8 @@ These are useful if you start doing something in the minibuffer and go to anothe
 
 * Additions for moving up and down directories in ~find-file~
 
-Altered from ~vertico-directory-up~ to alternatively remove the entire entry after the last "/".
+Altered from ~vertico-directory-up~ to alternatively remove the entire entry after
+the last "/".
 
 #+begin_src emacs-lisp
 (defun vertico-directory-delete-entry ()
@@ -223,11 +238,15 @@ Altered from ~vertico-directory-up~ to alternatively remove the entire entry aft
         t))))
 #+end_src
 
-You can use ~vertico-directory-enter~ to enter a directory or open a file depending on what is selected.
+You can use ~vertico-directory-enter~ to enter a directory or open a file
+depending on what is selected.
 
 * Update minibuffer history with candidate insertions
 
-This advice to ~vertico-insert~ can be used to keep track of which directories you have visited in find-file. Normally candidates are only added to the history on ~vertico-exit~ (viewing them in a buffer). With this and sorting by history, the most recently visited folders will show up on top.
+This advice to ~vertico-insert~ can be used to keep track of which directories you
+have visited in find-file. Normally candidates are only added to the history on
+~vertico-exit~ (viewing them in a buffer). With this and sorting by history, the
+most recently visited folders will show up on top.
 
 #+begin_src emacs-lisp
 (defadvice vertico-insert
@@ -275,7 +294,10 @@ Advise ~vertico--update-candidates~ to select the previous directory.
 
 * Left-truncate recentf filename candidates (e.g. for consult-buffer)
 
-Marginalia does a nice job left-truncating filenames associated with buffers.  But =recentf= files can also be quite long, crowding out the marginalia info.  To left-truncate long filenames with vertico, you can use (adjusting the amount of room saved as needed):
+Marginalia does a nice job left-truncating filenames associated with buffers.
+But =recentf= files can also be quite long, crowding out the marginalia info. To
+left-truncate long filenames with vertico, you can use (adjusting the amount of
+room saved as needed):
 
 #+begin_src emacs-lisp
 (defun my/vertico-truncate-candidates (args)
@@ -324,7 +346,10 @@ Marginalia does a nice job left-truncating filenames associated with buffers.  B
 
 * Restore old TAB behavior when completing TRAMP paths
 
-Binding this function to =TAB= in =vertico-map= temporarily disables vertico while completing remote paths to restore the shell-like TAB-completes-common-prefix behavior. This is a usability trade-off to work around a peculiarity in TRAMP's hostname completion.
+Binding this function to =TAB= in =vertico-map= temporarily disables vertico while
+completing remote paths to restore the shell-like TAB-completes-common-prefix
+behavior. This is a usability trade-off to work around a peculiarity in TRAMP's
+hostname completion.
 
 <https://github.com/minad/vertico/issues/240>
 
@@ -333,7 +358,7 @@ Binding this function to =TAB= in =vertico-map= temporarily disables vertico whi
     "Insert current candidate in minibuffer, except for tramp."
     (interactive)
     (if (vertico--remote-p (vertico--candidate))
-	(minibuffer-complete)
+        (minibuffer-complete)
       (vertico-insert)))
 #+end_src
 
@@ -368,10 +393,10 @@ completion style is active, allows for sorting fully matched candidates before
 partially matched candidates.
 
 In order to make =prescient.el= remember a string, it must be passed to the
-function ~prescient-remember~.  For most cases, it is sufficient to advise the
-command ~vertico-insert~ (which is used by ~vertico-exit~).  This will not
-record the submission of arbitrary input using =M-RET=, but such arbitrary input
-usually does not occur in candidate lists anyway.
+function ~prescient-remember~. It is sufficient to advise the command
+~vertico-insert~ (which is used by ~vertico-exit~). This will not record the
+submission of arbitrary input using =M-RET=, but arbitrary input usually does not
+occur in candidate lists anyway.
 
 Below is an example configuration.  Some of the below is the default behavior
 and is only included as an example.
@@ -383,9 +408,13 @@ and is only included as an example.
   ;; Use `prescient-completion-sort' after filtering.
   (setq vertico-sort-function #'prescient-completion-sort)
 
-  ;; Make `prescient.el' remember the chosen candidates.
-  (advice-add #'vertico-insert :after
-              (lambda () (prescient-remember (vertico--candidate))))
+  (defun vertico-prescient-remember ()
+    "Remember the chosen candidate with Prescient."
+    (when (>= vertico--index 0)
+      (prescient-remember
+       (substring-no-properties
+        (nth vertico--index vertico--candidates)))))
+  (advice-add #'vertico-insert :after #'vertico-prescient-remember)
 
   ;; Configure `prescient.el' filtering to your liking.
   (setq prescient-filter-method '(literal initialism prefix regexp)
