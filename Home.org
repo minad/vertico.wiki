@@ -376,30 +376,30 @@ Sorting in =prescient.el= is based on /frecency/, a combination of frequency and
 recency.  Unlike Vertico's default sorting method, which uses a command's
 minibuffer history, with =prescient.el=, all commands (except for those
 specifying their own sort order) are sorted in the same way, using the same
-frecency rankings.  For example, a candidate chosen in command ~foo1~ using
+/frecency/ rankings.  For example, a candidate chosen in command ~foo1~ using
 history variable ~foo1-hist~ will be sorted near the top when running command
 ~foo2~ using history variable ~foo2-hist~.
 
-In Emacs 27+, the =prescient= completion style can optionally modify unsorted
-completion tables to instead use the function ~prescient-completion-sort~.  This
-can be enabled by setting the user option ~prescient-completion-enable-sort~ to
-a non-nil value. This behavior is _disabled_ by default, as it can lead to
-redundant sorting in some completion UIs.
+The =prescient= completion style can optionally modify unsorted completion tables
+to instead use the function ~prescient-completion-sort~. This can be enabled by
+setting the user option ~prescient-completion-enable-sort~ to a non-nil value.
+This behavior is _disabled_ by default, as it can lead to redundant sorting in
+some completion UIs.
 
 In Vertico, it is better to leave that option off and instead set the user
 option ~vertico-sort-function~ to the function ~prescient-completion-sort~.
-This function uses frecency sorting for all candidates and, when the =prescient=
+This function uses /frecency/ sorting for all candidates and, when the =prescient=
 completion style is active, allows for sorting fully matched candidates before
 partially matched candidates.
 
 In order to make =prescient.el= remember a string, it must be passed to the
 function ~prescient-remember~. It is sufficient to advise the command
-~vertico-insert~ (which is used by ~vertico-exit~). This will not record the
-submission of arbitrary input using =M-RET=, but arbitrary input usually does not
-occur in candidate lists anyway.
+~vertico-insert~ (which is used by ~vertico-exit~) with a little bit of glue code.
+This will not record the submission of arbitrary input using =M-RET=, but
+arbitrary input usually does not occur in candidate lists anyway.
 
-Below is an example configuration.  Some of the below is the default behavior
-and is only included as an example.
+Below is an example configuration. Some of the below is the default behavior and
+is only included as an example.
 
 #+begin_src emacs-lisp
   ;; Enable the completion style.
