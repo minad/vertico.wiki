@@ -380,17 +380,12 @@ specifying their own sort order) are sorted in the same way, using the same
 history variable ~foo1-hist~ will be sorted near the top when running command
 ~foo2~ using history variable ~foo2-hist~.
 
-The =prescient= completion style can optionally modify unsorted completion tables
-to instead use the function ~prescient-completion-sort~. This can be enabled by
-setting the user option ~prescient-completion-enable-sort~ to a non-nil value.
-This behavior is _disabled_ by default, as it can lead to redundant sorting in
-some completion UIs.
-
-In Vertico, it is better to leave that option off and instead set the user
+To use prescient.el's sorting in Veritco set the user
 option ~vertico-sort-function~ to the function ~prescient-completion-sort~.
 This function uses /frecency/ sorting for all candidates and, when the =prescient=
-completion style is active, allows for sorting fully matched candidates before
-partially matched candidates.
+completion style is filtering, allows for sorting fully matched candidates before
+partially matched candidates. Note that the sorting of fully matched candidates 
+won't work for candidates filtered by other completion styles.
 
 In order to make =prescient.el= remember a string, it must be passed to the
 function ~prescient-remember~. It is sufficient to advise the command
