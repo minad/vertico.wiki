@@ -280,9 +280,9 @@ Advise ~vertico-directory-up~ to save the directory being exited.
 (advice-add #'vertico-directory-up :before #'set-previous-directory)
 #+end_src
 
-Advise ~vertico--update-candidates~ to select the previous directory.
+Advise ~vertico--update~ to select the previous directory.
 #+begin_src emacs-lisp
-(define-advice vertico--update-candidates (:after (&rest _) choose-candidate)
+(define-advice vertico--update (:after (&rest _) choose-candidate)
     "Pick the previous directory rather than the prompt after updating candidates."
     (cond
      (previous-directory ; select previous directory
