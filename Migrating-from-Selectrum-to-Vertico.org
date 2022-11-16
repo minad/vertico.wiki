@@ -4,21 +4,21 @@
 Both Selectrum and Vertico are completion user interfaces that, by default,
 present candidates as vertical columns in the minibuffer.
 
-During the development of Selectrum, it became clear that, Selectrum did not
+During the development of Selectrum, it became clear that Selectrum does not
 closely enough follow the Emacs completion APIs, which leads to problems in
 certain cases. Selectrum uses its own filtering pipeline which deviates from the
 builtin Emacs mechanism using completion styles. This can be seen in the
 Selectrum issue tracker, especially regarding dynamic completion tables ([[https://github.com/radian-software/selectrum/issues/114][instead
 of just lists of candidates]]), which are widespread throughout the Emacs code
-base but unsupported by Selectrum. Examples for dynamic completion tables
+base but unsupported by Selectrum. Examples of dynamic completion tables
 include ~completion-table-dynamic~, ~completion-table-in-turn~,
-~completing-read-multiple~ or ~completion-file-name-table~, which underlies
+~completing-read-multiple~, and ~completion-file-name-table~, which underlies
 ~find-file~.
 
 Vertico [[https://github.com/radian-software/selectrum/issues/598#issuecomment-1121682815][began as a prototype]] in fixing the support of dynamic completion tables
-in Selectrum. However, in the end, it turned out to be easier, to package up the
-prototype as a new package Vertico instead of fixing Selectrum, which would have
-grown further in complexity and size. In many ways, Vertico works like that of
+in Selectrum. However, in the end, it turned out to be easier to package up the
+prototype as a new package instead of fixing Selectrum, which would have
+grown further in complexity and size. In many ways, Vertico works like
 the built-in [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Icomplete.html][Icomplete]]. It is /by design/ meant to work better and focuses on
 compatibility with all Emacs completion commands.
 
@@ -28,7 +28,7 @@ things of interest when moving from Selectrum to Vertico.
 
 * Loading Vertico Extensions
 
-Some Vertico features are written as extensions in Vertico. These extensions are
+Some Vertico features are written as extensions. These extensions are
 installed automatically via =package.el= as part of the package from GNU ELPA.
 When Vertico is installed via =straight.el=, straight must be told explicitly
 about this extension directory:
@@ -47,25 +47,22 @@ they can be used directly.
 
 ** Using =prescient.el= in Vertico
 
-Prescient recently got completion styles support and as such can be used for
-both sorting and filtering in Vertico. Instructions for setting up =prescient.el=
-for Vertico are given on [[https://github.com/minad/vertico/wiki#using-prescientel-filtering-and-sorting][another page in the Vertico wiki]]. The configuration
-consists of adjusting the =completion-styles= variable and a little bit of glue
-code to register =prescient-remember= with Vertico.
+The package =vertico-prescient= exists to integrate =prescient.el= with Vertico and is available from MELPA. Instructions for setting up =prescient.el=
+for Vertico are given on [[https://github.com/minad/vertico/wiki#using-prescientel-filtering-and-sorting][another page in the Vertico wiki]]. 
 
 ** Completion Styles
 
-Selectrum (by default) and Vertico uses completion styles.  See the
+Selectrum (by default) and Vertico use completion styles.  See the
 variable ~completion-styles~.
 
 * Faces
 
-Here we list the counterparts of faces used in Vertico and Selectru. For
-annotations Vertico just uses the built-in completion faces. The =vertico-quick=
-and =vertico-indexed= faces are defined by their respective extensions.
+Here we list the counterparts of the faces used in Vertico and Selectrum. For
+annotations, Vertico just uses the built-in completion faces. The faces =vertico-quick=,
+=vertico-indexed=, and =vertico-mouse= are defined by their respective extensions.
 
-| Selectrum                       | Vertico                 |
-|---------------------------------+-------------------------|
+| Selectrum                         | Vertico                   |
+|-----------------------------------+---------------------------|
 | =selectrum-completion-annotation= | =completions-annotations= |
 | =selectrum-completion-docsig=     | =completions-annotations= |
 | =selectrum-current-candidate=     | =vertico-current=         |
