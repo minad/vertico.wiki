@@ -364,13 +364,8 @@ hostname completion.
 
 * Using =prescient.el= filtering and sorting
 
-[[https://github.com/radian-software/prescient.el][prescient.el]] is a sorting and filtering package. An example configuration is
-provided at the end of this section.
-
-Recently, =prescient.el= added a completion style that can be used in the user
-option ~completion-styles~.  It is similar in function to Orderless.
-When using the =prescient= style, as with =orderless=, it is recommended to keep
-the =basic= style after to better support certain dynamic completion tables.
+[[https://github.com/radian-software/prescient.el][prescient.el]] is a sorting and filtering package. 
+For certain interfaces, such as Vertico and Corfu, there are integration packages that will set up sorting and filtering. For Vertico, this package is called =vertico-prescient= and is available on MELPA.
 
 Sorting in =prescient.el= is based on /frecency/, a combination of frequency and
 recency.  Unlike Vertico's default sorting method, which uses a command's
@@ -380,15 +375,12 @@ specifying their own sort order) are sorted in the same way, using the same
 history variable ~foo1-hist~ will be sorted near the top when running command
 ~foo2~ using history variable ~foo2-hist~.
 
-To use prescient.el's sorting in Veritco set the user
-option ~vertico-sort-function~ to the function ~prescient-completion-sort~.
-This function uses /frecency/ sorting for all candidates and, when the =prescient=
-completion style is filtering, allows for sorting fully matched candidates before
-partially matched candidates. Note that the sorting of fully matched candidates 
-won't work for candidates filtered by other completion styles.
-
-In order to make =prescient.el= remember a string, it must be passed to the
-function ~prescient-remember~. It is sufficient to advise the command
+When candidates are filtered using the =prescient= completion style and 
+sorted via ~prescient-completion-sort~ (as would happen with the default
+setup of the package) one can optionally sort fully matched candidates
+before other candidates while maintaining the /frecency/-based sorting.
+ 
+In order to make =prescient.el= remember a string, the package advises
 ~vertico-insert~ (which is used by ~vertico-exit~) with a little bit of glue code.
 This will not record the submission of arbitrary input using =M-RET=, but
 arbitrary input usually does not occur in candidate lists anyway.
@@ -397,19 +389,8 @@ Below is an example configuration. Some of the below is the default behavior and
 is only included as an example.
 
 #+begin_src emacs-lisp
-  ;; Enable the completion style.
-  (setq completion-styles '(prescient basic))
-
-  ;; Use `prescient-completion-sort' after filtering.
-  (setq vertico-sort-function #'prescient-completion-sort)
-
-  (defun vertico-prescient-remember ()
-    "Remember the chosen candidate with Prescient."
-    (when (>= vertico--index 0)
-      (prescient-remember
-       (substring-no-properties
-        (nth vertico--index vertico--candidates)))))
-  (advice-add #'vertico-insert :after #'vertico-prescient-remember)
+  ;; After installing the package
+  (vertico-prescient-mode 1)
 
   ;; Configure `prescient.el' filtering to your liking.
   (setq prescient-filter-method '(literal initialism prefix regexp)
