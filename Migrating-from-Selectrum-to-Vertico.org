@@ -47,8 +47,11 @@ they can be used directly.
 
 ** Using =prescient.el= in Vertico
 
-The package =vertico-prescient= exists to integrate =prescient.el= with Vertico and is available from MELPA. Instructions for setting up =prescient.el=
-for Vertico are given on [[https://github.com/minad/vertico/wiki#using-prescientel-filtering-and-sorting][another page in the Vertico wiki]]. 
+The package =vertico-prescient= exists to integrate =prescient.el= with Vertico and is available from MELPA. 
+It is the Vertico version of =selectrum-prescient=, =company-prescient=, and the other =prescient.el= integration packages.
+
+Instructions for setting up =prescient.el= for Vertico are given on 
+[[https://github.com/minad/vertico/wiki#using-prescientel-filtering-and-sorting][another page in the Vertico wiki]]. 
 
 ** Completion Styles
 
