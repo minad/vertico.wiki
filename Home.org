@@ -175,6 +175,30 @@ in the command palette (=M-x=).
 (add-to-list '+completion-category-hl-func-overrides `(command . ,#'+completion-category-highlight-commands))
 #+end_src
 
+* Annotate commands with keybindings in flat/unobtrusive mode
+
+Vertico doesn't annotate candidates when the flat or unobtrusive display mode is
+active. However we may still want to see keybindings for M-x even if we use the
+unobtrusive display. We can implement annotations separately using the
+=+vertico-transform-functions= described above, which we set via
+=vertico-multiform-commands=.
+
+#+begin_src emacs-lisp
+  ;; Taken from marginalia-annotate-binding
+  (defun +vertico-annotate-binding (command)
+    "Annotate COMMAND with key binding in flat/unobtrusive mode."
+    (if-let* (((or (bound-and-true-p vertico-flat-mode)
+                   (bound-and-true-p vertico-unobtrusive-mode)))
+              (sym (intern-soft command))
+              (key (and (commandp sym) (where-is-internal sym nil 'first-only))))
+        (format #("%s (%s)" 3 7 (face shadow)) command (key-description key))
+      command))
+
+  (setq vertico-multiform-commands
+        '(("\\`execute-extended-command" unobtrusive
+           (+vertico-transform-functions . +vertico-annotate-binding))))
+#+end_src
+
 * Useful commands from outside minibuffer
 
 These are useful if you start doing something in the minibuffer and go to
@@ -291,7 +315,6 @@ Advise ~vertico--update~ to select the previous directory.
       (setq previous-directory nil))))
 #+end_src
 
-
 * Left-truncate recentf filename candidates (e.g. for consult-buffer)
 
 Marginalia does a nice job left-truncating filenames associated with buffers.
@@ -364,7 +387,7 @@ hostname completion.
 
 * Using =prescient.el= filtering and sorting
 
-[[https://github.com/radian-software/prescient.el][prescient.el]] is a sorting and filtering package. 
+[[https://github.com/radian-software/prescient.el][prescient.el]] is a sorting and filtering package.
 For certain interfaces, such as Vertico and Corfu, there are integration packages that will set up sorting and filtering. For Vertico, this package is called =vertico-prescient= and is available on MELPA.
 
 Sorting in =prescient.el= is based on /frecency/, a combination of frequency and
@@ -375,11 +398,11 @@ specifying their own sort order) are sorted in the same way, using the same
 history variable ~foo1-hist~ will be sorted near the top when running command
 ~foo2~ using history variable ~foo2-hist~.
 
-When candidates are filtered using the =prescient= completion style and 
+When candidates are filtered using the =prescient= completion style and
 sorted via ~prescient-completion-sort~ (as would happen with the default
 setup of the package) one can optionally sort fully matched candidates
 before other candidates while maintaining the /frecency/-based sorting.
- 
+
 In order to make =prescient.el= remember a string, the package advises
 ~vertico-insert~ (which is used by ~vertico-exit~) with a little bit of glue code.
 This will not record the submission of arbitrary input using =M-RET=, but
