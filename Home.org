@@ -175,7 +175,7 @@ in the command palette (=M-x=).
 (add-to-list '+completion-category-hl-func-overrides `(command . ,#'+completion-category-highlight-commands))
 #+end_src
 
-* Annotate commands with keybindings in flat/unobtrusive mode
+* Annotate M-x commands with keybindings in flat/unobtrusive mode
 
 Vertico doesn't annotate candidates when the flat or unobtrusive display mode is
 active. However we may still want to see keybindings for M-x even if we use the
