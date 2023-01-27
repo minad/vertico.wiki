@@ -105,13 +105,9 @@ set the ~vertico-sort-override-function~.
 You can customise the highlighting of completion candidates based on completion
 category. For example those coming from ivy/counsel maybe missing the ability to
 visually distinguish directories from files in ~counsel-find-file~. You can set up
-something similar with vertico.
-
-** Alternative 1 using vertico-multiform (Recommended)
-
-We advise the candidate formatting function in order to transform the candidates
-before they are displayed. The transform functions can then be configured via
-the general =vertico-multiform= mechanism.
+something similar with Vertico. We advise the candidate formatting function in
+order to transform the candidates before they are displayed. The transform
+functions can then be configured via the general =vertico-multiform= mechanism.
 
 #+begin_src emacs-lisp
 (defvar +vertico-transform-functions nil)
@@ -132,47 +128,6 @@ the general =vertico-multiform= mechanism.
       '(("find-file" flat
          (vertico-sort-function . sort-directories-first)
          (+vertico-transform-functions . +vertico-highlight-directory))))
-#+end_src
-
-** Alternative 2: Using an alist and the completion category
-
-Here we don't use the =vertico-multiform= mechanism. Instead we introduce an alist
-with the completion category as key.
-
-#+begin_src emacs-lisp
-(defun +vertico-highlight-directory (file)
-  "Highlight FILE if it ends with a slash."
-  (if (string-suffix-p "/" file)
-      (propertize file 'face 'marginalia-file-priv-dir)
-    file))
-
-(defvar +completion-category-hl-func-overrides
-  `((file . ,#'+vertico-highlight-directory))
-  "Alist mapping category to highlight functions.")
-
-(defun +completion-category-hl-candidate (args)
-  (when-let (fun (alist-get (vertico--metadata-get 'category)
-                            +completion-category-hl-func-overrides))
-    (setcar args (funcall fun (car args))))
-  args)
-
-(advice-add #'vertico--format-candidate :filter-args #'+completion-category-hl-candidate)
-#+end_src
-
-And the following could be added to the previous code to highlight enabled modes
-in the command palette (=M-x=).
-
-#+begin_src elisp
-(defun +completion-category-highlight-commands (cand)
-  (let ((len (length cand)))
-    (when (and (> len 0)
-               (with-current-buffer (nth 1 (buffer-list)) ; get buffer before minibuffer
-                 (or (eq major-mode (intern cand)) ; check major mode
-                     (ignore-errors (auto-minor-mode-enabled-p (intern cand)))))) ; check minor modes
-      (add-face-text-property 0 len '(:foreground "red") 'append cand))) ; choose any color or face you like
-  cand)
-
-(add-to-list '+completion-category-hl-func-overrides `(command . ,#'+completion-category-highlight-commands))
 #+end_src
 
 * Annotate M-x commands with keybindings in flat/unobtrusive mode
@@ -244,26 +199,11 @@ minibuffer in addition to vertico.
 
 * Additions for moving up and down directories in ~find-file~
 
-Altered from ~vertico-directory-up~ to alternatively remove the entire entry after
-the last "/".
-
-#+begin_src emacs-lisp
-(defun vertico-directory-delete-entry ()
-  "Delete directory or entire entry before point."
-  (interactive)
-  (when (and (> (point) (minibuffer-prompt-end))
-             ;; Check vertico--base for stepwise file path completion
-             (not (equal vertico--base ""))
-             (eq 'file (vertico--metadata-get 'category)))
-    (save-excursion
-      (goto-char (1- (point)))
-      (when (search-backward "/" (minibuffer-prompt-end) t)
-        (delete-region (1+ (point)) (point-max))
-        t))))
-#+end_src
-
-You can use ~vertico-directory-enter~ to enter a directory or open a file
-depending on what is selected.
+In this section a command ~vertico-directory-delete-entry~ was provided, which was
+an enhanced version of ~vertico-directory-up~. It removes the entire string after
+the last slash. These improvements have now been added to ~vertico-directory-up~
+itself. Altered from ~vertico-directory-up~ to alternatively remove the entire
+entry after the last "/".
 
 * Update minibuffer history with candidate insertions
 
@@ -387,8 +327,10 @@ hostname completion.
 
 * Using =prescient.el= filtering and sorting
 
-[[https://github.com/radian-software/prescient.el][prescient.el]] is a sorting and filtering package.
-For certain interfaces, such as Vertico and Corfu, there are integration packages that will set up sorting and filtering. For Vertico, this package is called =vertico-prescient= and is available on MELPA.
+[[https://github.com/radian-software/prescient.el][prescient.el]] is a sorting and filtering package. For certain interfaces, such as
+Vertico and Corfu, there are integration packages that will set up sorting and
+filtering. For Vertico, this package is called =vertico-prescient= and is
+available on MELPA.
 
 Sorting in =prescient.el= is based on /frecency/, a combination of frequency and
 recency.  Unlike Vertico's default sorting method, which uses a command's
@@ -464,7 +406,7 @@ insertions of directory paths, as is familiar to ivy and ido users.
     (interactive)
     (let* ((mb (minibuffer-contents-no-properties))
            (lc (if (string= mb "") mb (substring mb -1))))
-      (cond ((string-match-p "^[/~:]" lc) (self-insert-command 1 ?/)) 
+      (cond ((string-match-p "^[/~:]" lc) (self-insert-command 1 ?/))
             ((file-directory-p (vertico--candidate)) (vertico-insert))
             (t (self-insert-command 1 ?/)))))
   :bind (:map vertico-map
@@ -483,4 +425,3 @@ insertions of directory paths, as is familiar to ivy and ido users.
   ;; Tidy shadowed file names
   :hook (rfn-eshadow-update-overlay . vertico-directory-tidy))
 #+end_src
-
