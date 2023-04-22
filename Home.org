@@ -79,12 +79,12 @@ Prefix the current candidate with "» ".
 
 * Dealing with very long candidate lines
 
-Long candidates can lead to various issues: 
+Long candidates can lead to various issues:
 
 1. Formatting issues; e.g. long recentf filenames can push marginalia information off of the window.
 2. Context issues; sometimes long text lines in consult-line or consult-grep have their matches off the window.
 
-[[https://github.com/jdtsmith/vertico-truncate][vertico-truncate]] is a small package to fix these cases at the vertico level by left-truncation.  
+[[https://github.com/jdtsmith/vertico-truncate][vertico-truncate]] is a small package to fix these cases at the vertico level by left-truncation.
 
 * Customize sorting based on completion category
 
@@ -149,26 +149,37 @@ functions can then be configured via the general =vertico-multiform= mechanism.
 
 * Annotate M-x commands with keybindings in flat/unobtrusive mode
 
-Vertico doesn't annotate candidates when the flat or unobtrusive display mode is
-active. However we may still want to see keybindings for M-x even if we use the
-unobtrusive display. We can implement annotations separately using the
-=+vertico-transform-functions= described above, which we set via
-=vertico-multiform-commands=.
+Vertico doesn't by default annotate candidates when the flat, grid or
+unobtrusive display mode is active. However we may still want to see keybindings
+for M-x even if we use the unobtrusive display. Annotations can be enabled via
+the variables =vertico-grid-annotate= and =vertico-flat-annotate=. Furthermore we
+configure the short annotator =marginalia-annotate-binding= which only adds the
+key binding as annotation.
 
 #+begin_src emacs-lisp
-  ;; Taken from marginalia-annotate-binding
-  (defun +vertico-annotate-binding (command)
-    "Annotate COMMAND with key binding in flat/unobtrusive mode."
-    (if-let* (((or (bound-and-true-p vertico-flat-mode)
-                   (bound-and-true-p vertico-unobtrusive-mode)))
-              (sym (intern-soft command))
-              (key (and (commandp sym) (where-is-internal sym nil 'first-only))))
-        (format #("%s (%s)" 3 7 (face shadow)) command (key-description key))
-      command))
+(setq vertico-multiform-commands
+      '(("\\`execute-extended-command" unobtrusive
+         (vertico-flat-annotate . t)
+         (marginalia-annotator-registry (command marginalia-annotate-binding)))))
+#+end_src
 
-  (setq vertico-multiform-commands
-        '(("\\`execute-extended-command" unobtrusive
-           (+vertico-transform-functions . +vertico-annotate-binding))))
+The obsolete older approach uses the =+vertico-transform-functions=. You can use
+this if you don't have Marginalia installed.
+
+#+begin_src emacs-lisp
+;; Taken from marginalia-annotate-binding
+(defun +vertico-annotate-binding (command)
+  "Annotate COMMAND with key binding in flat/unobtrusive mode."
+  (if-let* (((or (bound-and-true-p vertico-flat-mode)
+                 (bound-and-true-p vertico-unobtrusive-mode)))
+            (sym (intern-soft command))
+            (key (and (commandp sym) (where-is-internal sym nil 'first-only))))
+      (format #("%s (%s)" 3 7 (face shadow)) command (key-description key))
+    command))
+
+(setq vertico-multiform-commands
+      '(("\\`execute-extended-command" unobtrusive
+         (+vertico-transform-functions . +vertico-annotate-binding))))
 #+end_src
 
 * Useful commands from outside minibuffer
