@@ -119,12 +119,7 @@ set the ~vertico-sort-override-function~.
 
 * Candidate display transformations, custom candidate highlighting
 
-You can customise the highlighting of completion candidates based on completion
-category. For example those coming from ivy/counsel maybe missing the ability to
-visually distinguish directories from files in ~counsel-find-file~. You can set up
-something similar with Vertico. We advise the candidate formatting function in
-order to transform the candidates before they are displayed. The transform
-functions can then be configured via the general =vertico-multiform= mechanism.
+Those coming from ivy/counsel maybe missing the ability to visually distinguish directories from files in counsel-find-file.  With Vertico you can setup the highlighting of completion candidates for all commands using the completion category file.  We add a transform function to the candidate formatting function and configure a directory highlighter via the general vertico-multiform mechanism.
 
 #+begin_src emacs-lisp
   (defvar +vertico-transform-functions nil)
@@ -136,15 +131,18 @@ functions can then be configured via the general =vertico-multiform= mechanism.
     (cl-call-next-method cand prefix suffix index start))
 
   (defun +vertico-highlight-directory (file)
-    "Highlight FILE if it ends with a slash."
+    "If FILE ends with a slash, highlight it as a directory."
     (if (string-suffix-p "/" file)
-        (propertize file 'face 'marginalia-file-priv-dir)
+        (propertize file 'face 'marginalia-file-priv-dir) ; or face 'dired-directory
       file))
 
-  (setq vertico-multiform-commands
-        '(("find-file" flat
-           (vertico-sort-function . sort-directories-first)
-           (+vertico-transform-functions . +vertico-highlight-directory))))
+  ;; add-to-list works if 'file isn't already in the alist
+  ;; setq can be used but will overwrite all existing values
+  (add-to-list 'vertico-multiform-categories
+               '(file
+                 ;; this is also defined in the wiki, uncomment if used
+                 ;; (vertico-sort-function . sort-directories-first)
+                 (+vertico-transform-functions . +vertico-highlight-directory)))
 #+end_src
 
 * Annotate M-x commands with keybindings in flat/unobtrusive mode
