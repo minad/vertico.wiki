@@ -466,3 +466,7 @@ insertions of directory paths, as is familiar to ivy and ido users.
   ;; Tidy shadowed file names
   :hook (rfn-eshadow-update-overlay . vertico-directory-tidy))
 #+end_src
+
+* Workaround winner-undo recalling vertico-buffer ~Minibuf~ windows
+
+When using vertico with the buffer display type (via vertico-multiform), if you cancel the command, the hidden ~*Minibuf-[1-9]*~ buffer window remains on the ~winner-undo-list~, and gets popped back on going back to a prior window config. The buffer is somehow marked as non-closable, so you have to delete the entire frame. The solution is to set ~winner-boring-buffer-regexp~ to " \*Minibuf-[0-9]+", which will cause winner to avoid restoring these windows.
