@@ -1,3 +1,5 @@
+The implementation has a few rough edges and needs more testing. It may get added to Vertico at some point after some of the flaws has been sorted out. Any help is welcome!
+
 #+begin_src emacs-lisp
 ;;; vertico-suspend.el --- Suspend the current completion session -*- lexical-binding: t -*-
 
