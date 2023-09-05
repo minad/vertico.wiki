@@ -35,11 +35,28 @@ The implementation has a few rough edges and needs more testing (interaction wit
 ;; (keymap-global-set "M-S" #'vertico-suspend)
 ;;
 ;; Problems:
-;; - `echo-keystrokes' does not work in recursive minibuffers.
-;; - Echo messages are not displayed, needs hacking `set-minibuffer-message'.
-;; - vertico-buffer scrolls the miniwindow to hide the prompt.  This interferes
-;;   with the prompt hiding here via overlay.  These mechanisms must be made
-;;   compatible.
+;;
+;; * `vertico-suspend' must be tested against all the other Vertico extensions,
+;; * which modify the display.
+;;
+;; * Echo messages are not displayed.  This issue should be fixed by creating a
+;;   custom `set-minibuffer-message' function and registering it in
+;;   `set-message-functions'.  The message should be displayed in the
+;;   `vertico-suspend--ov'.
+;;
+;; * `vertico-buffer' scrolls the miniwindow vertically to hide the prompt.
+;;   This interferes with the prompt hiding here via overlay.  These mechanisms
+;;   must be made compatible.  Instead of scrolling `vertico-buffer' should
+;;   probably also use an overlay like `vertico-suspend--ov' to hide the prompt.
+;;
+;; * `vertico-suspend' restores the window configuration when resuming and when
+;;   `vertico-buffer' is used.  This can be seen as a disturbance, but I think
+;;   it is okay and not unexpected since minibuffer exiting also changes the
+;;   window configuration by default.
+;;
+;; * `echo-keystrokes' does not work in recursive minibuffers.  It seems this
+;;   issue is unfixable, since Emacs artificially disables echo in recursive
+;;   minibuffers.
 
 ;;; Code:
 
