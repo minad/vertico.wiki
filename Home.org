@@ -155,9 +155,9 @@ Those coming from ivy/counsel maybe missing the ability to visually distinguish 
                  ;; (vertico-sort-function . sort-directories-first)
                  (+vertico-transform-functions . +vertico-highlight-directory)))
   (add-to-list 'vertico-multiform-commands
-               '((execute-extended-command 
-                  reverse
-                  (+vertico-transform-functions . +vertico-highlight-enabled-mode))))
+               '(execute-extended-command 
+                 reverse
+                 (+vertico-transform-functions . +vertico-highlight-enabled-mode)))
 #+end_src
 
 * Annotate M-x commands with keybindings in flat/unobtrusive mode
