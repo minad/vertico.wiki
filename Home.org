@@ -77,15 +77,6 @@ Prefix the current candidate with "» ".
         cand)))
 #+end_src
 
-* Dealing with very long candidate lines
-
-Long candidates can lead to various issues:
-
-1. Formatting issues; e.g. long recentf filenames can push marginalia information off of the window.
-2. Context issues; sometimes long text lines in consult-line or consult-grep have their matches off the window.
-
-[[https://github.com/jdtsmith/vertico-truncate][vertico-truncate]] is a small package to fix these cases at the vertico level by left-truncation.
-
 * Customize sorting based on completion category
 
 The default sorting function ~vertico-sort-function~ can be adjusted based on the
