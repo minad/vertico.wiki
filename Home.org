@@ -475,3 +475,17 @@ With vertico-multiform, it is possible to combine buffer and grid display, as sh
       (setcar vertico-multiform--stack '(vertico-buffer-mode vertico-grid-mode))
       (vertico-multiform--toggle 1)))
 #+end_src
+
+* Toggle sorting functions
+
+It is possible to change candidate sorting during a Vertico session. For example, the following function (when bound in ~vertico-map~) toggles files between the default sorting (~vertico-sort-history-length-alpha~) and sorting by directories first (using the ~sort-directories-first~ function shown earlier on this wiki page). The change only lasts for the current Vertico session. The function can be modified to make the toggling permanent, by using ~'vertico-sort-function~ directly, without ~make-local-variable~.
+
+#+begin_src emacs-lisp
+  (defun toggle-sort-directories-first ()
+    (interactive)
+    (if (eq vertico-sort-function 'sort-directories-first)
+        (set (make-local-variable 'vertico-sort-function) 'vertico-sort-history-length-alpha)
+      (set (make-local-variable 'vertico-sort-function) 'sort-directories-first))
+    (setq vertico--input t)
+    (vertico--update))
+#+end_src
