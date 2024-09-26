@@ -461,3 +461,17 @@ insertions of directory paths, as is familiar to ivy and ido users.
 * Workaround winner-undo recalling vertico-buffer ~Minibuf~ windows
 
 When using vertico with the buffer display type (via vertico-multiform), if you cancel the command, the hidden ~*Minibuf-[1-9]*~ buffer window remains on the ~winner-undo-list~, and gets popped back on going back to a prior window config. The buffer is somehow marked as non-closable, so you have to delete the entire frame. The solution is to set ~winner-boring-buffer-regexp~ to " \*Minibuf-[0-9]+", which will cause winner to avoid restoring these windows.
+
+* Toggle buffer + grid display with vertico-multiform
+
+With vertico-multiform, it is possible to combine buffer and grid display, as show in the documentation, e.g. ~(setq vertico-multiform-categories '((file buffer grid)))~. However, it is also possible to toggle this on and off, by defining the following function, and binding it in ~vertico-multiform-map~ (e.g. ~(bind-key "M-H" 'vertico-multiform-buffer-grid 'vertico-multiform-map)~ or use ~:bind (:map vertico-multiform-map ("M-H" . vertico-multiform-buffer-grid))~ with use-package).
+
+#+begin_src emacs-lisp
+  (defun vertico-multiform-buffer-grid ()
+    "Toggle displaying Vertico as a grid in a large window (like a regular buffer)."
+    (interactive)
+    (if (equal '(vertico-buffer-mode vertico-grid-mode) (car vertico-multiform--stack))
+        (vertico-multiform-vertical)
+      (setcar vertico-multiform--stack '(vertico-buffer-mode vertico-grid-mode))
+      (vertico-multiform--toggle 1)))
+#+end_src
