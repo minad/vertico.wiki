@@ -312,7 +312,7 @@ room saved as needed):
 #+begin_src emacs-lisp
   ;; Adapted from vertico-reverse
   (defun vertico-bottom--display-candidates (lines)
-    "Display LINES in bottom."
+    "Display lines in bottom."
     (move-overlay vertico--candidates-ov (point-min) (point-min))
     (unless (eq vertico-resize t)
       (setq lines (nconc (make-list (max 0 (- vertico-count (length lines))) "\n") lines)))
@@ -320,7 +320,7 @@ room saved as needed):
       (add-face-text-property 0 (length string) 'default 'append string)
       (overlay-put vertico--candidates-ov 'before-string string)
       (overlay-put vertico--candidates-ov 'after-string nil))
-    (vertico--resize-window (length lines)))
+    (vertico--resize))
 
   (advice-add #'vertico--display-candidates :override #'vertico-bottom--display-candidates)
 #+end_src
