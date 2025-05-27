@@ -146,7 +146,7 @@ Those coming from ivy/counsel maybe missing the ability to visually distinguish 
                  ;; (vertico-sort-function . sort-directories-first)
                  (+vertico-transform-functions . +vertico-highlight-directory)))
   (add-to-list 'vertico-multiform-commands
-               '(execute-extended-command 
+               '(execute-extended-command
                  reverse
                  (+vertico-transform-functions . +vertico-highlight-enabled-mode)))
 #+end_src
@@ -164,7 +164,7 @@ key binding as annotation.
 (setq vertico-multiform-commands
       '(("\\`execute-extended-command" unobtrusive
          (vertico-flat-annotate . t)
-         (marginalia-annotator-registry (command marginalia-annotate-binding)))))
+         (marginalia-annotators (command marginalia-annotate-binding)))))
 #+end_src
 
 The obsolete older approach uses the =+vertico-transform-functions=. You can use
