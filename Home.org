@@ -93,19 +93,12 @@ set the ~vertico-sort-override-function~.
   ;; See `vertico-sort-function'.
   (setq vertico-multiform-categories
         '((symbol (vertico-sort-function . vertico-sort-alpha))
-          (file (vertico-sort-function . sort-directories-first))))
+          (file (vertico-sort-function . vertico-sort-directories-first))))
 
   ;; Forcibly override the sorting function for `consult-line'.
   ;; See `vertico-sort-override-function'.
   (setq vertico-multiform-commands
         '((consult-line (vertico-sort-override-function . vertico-sort-alpha))))
-
-  (defun sort-directories-first (files)
-    ;; Still sort by history position, length and alphabetically
-    (setq files (vertico-sort-history-length-alpha files))
-    ;; But then move directories first
-    (nconc (seq-filter (lambda (x) (string-suffix-p "/" x)) files)
-           (seq-remove (lambda (x) (string-suffix-p "/" x)) files)))
 #+end_src
 
 * Candidate display transformations, custom candidate highlighting
@@ -143,7 +136,7 @@ Those coming from ivy/counsel maybe missing the ability to visually distinguish 
   (add-to-list 'vertico-multiform-categories
                '(file
                  ;; this is also defined in the wiki, uncomment if used
-                 ;; (vertico-sort-function . sort-directories-first)
+                 ;; (vertico-sort-function . vertico-sort-directories-first)
                  (+vertico-transform-functions . +vertico-highlight-directory)))
   (add-to-list 'vertico-multiform-commands
                '(execute-extended-command
@@ -478,14 +471,19 @@ With vertico-multiform, it is possible to combine buffer and grid display, as sh
 
 * Toggle sorting functions
 
-It is possible to change candidate sorting during a Vertico session. For example, the following function (when bound in ~vertico-map~) toggles files between the default sorting (~vertico-sort-history-length-alpha~) and sorting by directories first (using the ~sort-directories-first~ function shown earlier on this wiki page). The change only lasts for the current Vertico session. The function can be modified to make the toggling permanent, by using ~'vertico-sort-function~ directly, without ~make-local-variable~.
+It is possible to change candidate sorting during a Vertico session. For
+example, the following function (when bound in ~vertico-map~) toggles files
+between the default sorting (~vertico-sort-history-length-alpha~) and sorting by
+directories first. The change only lasts for the current Vertico session. The
+function can be modified to make the toggling permanent, by using
+~'vertico-sort-function~ directly, without ~make-local-variable~.
 
 #+begin_src emacs-lisp
   (defun toggle-sort-directories-first ()
     (interactive)
-    (if (eq vertico-sort-function 'sort-directories-first)
+    (if (eq vertico-sort-function 'vertico-sort-directories-first)
         (set (make-local-variable 'vertico-sort-function) 'vertico-sort-history-length-alpha)
-      (set (make-local-variable 'vertico-sort-function) 'sort-directories-first))
+      (set (make-local-variable 'vertico-sort-function) 'vertico-sort-directories-first))
     (setq vertico--input t)
     (vertico--update))
 #+end_src
