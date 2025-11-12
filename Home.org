@@ -21,6 +21,38 @@ S-SPC. In Vertico we can use this small command:
 (define-key vertico-map (kbd "S-SPC") #'+vertico-restrict-to-matches)
 #+end_src
 
+* Completion style to avoid filtering candidates for empty input
+
+If a completion table displays contains too many candidates it may make sense to
+avoid computing candidates if the input is empty. See the discussion at
+https://github.com/doomemacs/doomemacs/issues/6622#issuecomment-1306875744.
+
+#+begin_src emacs-lisp
+(defun +orderless-limited-all-completions (string table pred point)
+  ;; Refuse to compute candidates if input is too short
+  (and (length> string 2)
+       (or (orderless-all-completions string table pred point)
+           ;; Fallback to prefix completion to support dynamic completion tables
+           (completion-emacs21-all-completions string table pred point))))
+
+(defun +orderless-limited-try-completion (string table pred point)
+  ;; Refuse to compute candidates if input is too short
+  (and (length< string 2)
+       (or (orderless-try-completion string table pred point)
+           ;; Fallback to prefix completion to support dynamic completion tables
+           (completion-emacs21-try-completion string table pred point))))
+
+(add-to-list 'completion-styles-alist
+             '(+orderless-limited
+               +orderless-limited-try-completion
+               +orderless-limited-all-completions
+               "Limited orderless completion style."))
+
+(setq completion-styles '(+orderless-limited)
+      completion-category-defaults nil
+      completion-category-overrides nil)
+#+end_src
+
 * Automatically shrink Vertico for =embark-live=
 
 #+begin_src emacs-lisp
