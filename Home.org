@@ -25,7 +25,7 @@ S-SPC. In Vertico we can use this small command:
 
 If a completion table displays contains too many candidates it may make sense to
 avoid computing candidates if the input is empty. See the discussion at
-https://github.com/doomemacs/doomemacs/issues/6622#issuecomment-1306875744.
+[[https://github.com/doomemacs/doomemacs/issues/6622#issuecomment-1306875744]].
 
 #+begin_src emacs-lisp
 (defun +orderless-limited-all-completions (string table pred point)
