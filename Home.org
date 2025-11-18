@@ -527,8 +527,6 @@ one is pressed it starts a timer (default 0.25s) at the end of which an action i
 on the candidate with that index. The timer comes with a transient map that
 allows successive keypresses of digits to add to the index.
 
-For example selecting the 12th candidate works by pressing =1 2=, the timer calls the default action sparing the confirmation key. Other actions
-can be bound to the transient map allowing the user to ~embark-act~ on that
-candidate with =1 2 a= or to ~vertico-insert~ it with =1 2 i=. The timer can be instructed to reset after keypress to provide enough time to set the action with a 3rd key. The transient map
-provides lots of keys for custom actions.
+For example: Selecting the 12th candidate works by pressing =1 2=, the timer calls the default action sparing the confirmation key. Other actions can be bound to the transient map allowing the user to ~embark-act~ on that
+candidate with =1 2 a= or to ~vertico-insert~ it with =1 2 i=. The timer can be instructed to reset after each keypress to provide enough time to set the action with a 3rd key. The transient map provides lots of keys for custom actions.
 
