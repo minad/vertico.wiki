@@ -522,7 +522,7 @@ function can be modified to make the toggling permanent, by using
 
 * Selecting Candidates with plain digits (w/o C-u prefix)
 
-[[https://github.com/ventruvian/vertico-timer][vertico-timer]] builds on [[https://github.com/minad/vertico/blob/main/extensions/vertico-indexed.el ][vertico-indexed]] to index candidates with digits. When
+[[https://github.com/ventruvian/vertico-timer][vertico-timer]] extends [[https://github.com/minad/vertico/blob/main/extensions/vertico-indexed.el ][vertico-indexed]] to prefix candidates with digits. When
 one is pressed it starts a short timer at the end of which an action is called
 on the candidate with that index. The timer comes with a transient map that
 allows successive keypresses of digits to add to the index.
