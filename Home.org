@@ -519,3 +519,16 @@ function can be modified to make the toggling permanent, by using
     (setq vertico--input t)
     (vertico--update))
 #+end_src
+
+* Selecting Candidates with plain digits (w/o C-u prefix)
+
+[[https://github.com/ventruvian/vertico-timer][vertico-timer]] builds on [[https://github.com/minad/vertico/blob/main/extensions/vertico-indexed.el ][vertico-indexed]] to index candidates with digits. When
+one is pressed it starts a short timer at the end of which an action is called
+on the candidate with that index. The timer comes with a transient map that
+allows successive keypresses of digits to add to the index.
+
+For example selecting the 12th candidate works by pressing =1 2=. Other actions
+can be bound to the transient map allowing the user to ~embark-act~ on that
+candidate with =1 2 a= or to ~vertico-insert~ it with =1 2 i=. The transient map
+provides lots of keys for custom actions.
+
