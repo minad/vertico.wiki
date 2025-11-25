@@ -559,7 +559,7 @@ this into a smooth UX where =RET= will...
     (call-interactively #'embark-act-all)))
 
 (defun +vertico-actall-or-default ()
-  "`embark-act-all' if there are selections otherwise `vertico-directory-enter'."
+  "`embark-act-all' if there are selections otherwise run `+vertico-default-action'."
   (interactive)
   (if (bound-and-true-p embark--selection)
       (call-interactively #'+embark-act-all-noconfirm)
