@@ -544,7 +544,7 @@ probably also a confirmation dialog involved if you have set
 ~embark-confirm-act-all~ no a non-nil value (which is probably prudent).
    
 By binding some of these functions and overloading the =RET= key you can coalesce
-this into a smooth UX where =RET= will...
+this into a smooth UX where =C-SPC= will select candidates and =RET= will...
 - ...call ~embark-act-all~ if candidates are ~embark-select~-ed
 - ...call ~vertico-exit~ (or ~vertico-directory-enter~) if they are not
 
