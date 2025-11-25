@@ -530,3 +530,52 @@ allows successive keypresses of digits to add to the index.
 For example: Selecting the 12th candidate works by pressing =1 2=, the timer calls the default action sparing the confirmation key. Other actions can be bound to the transient map allowing the user to ~embark-act~ on that
 candidate with =1 2 a= or to ~vertico-insert~ it with =1 2 i=. The timer can be instructed to reset after each keypress to provide enough time to set the action with a 3rd key. The transient map provides lots of keys for custom actions.
 
+* DWYM on Candidate(s)
+
+Embark allows you to select candidates and act on them, this is helpful in many
+contexts. Consider for example two use-cases:
+1. You run ~consult-yank-pop~ and want to insert multiple entries from the ~kill-ring~
+2. You run ~find-file~ and want to ~embark-insert~ multiple files at once
+
+Embark and vertico allow for this but by default this involves a multi-step
+process of calling ~embark-act~ and ~embark-select~ on each candidate followed by
+~embark-act-all~ (or even pressing the binding for ~embark-act~ and =A=). There is
+probably also a confirmation dialog involved if you have set
+~embark-confirm-act-all~ no a non-nil value (which is probably prudent).
+   
+By binding some of these functions and overloading the =RET= key you can coalesce
+this into a smooth UX where =RET= will...
+- ...call ~embark-act-all~ if candidates are ~embark-select~-ed
+- ...call ~vertico-exit~ (or ~vertico-directory-enter~) if they are not
+
+#+begin_src emacs-lisp
+(defvar +vertico-default-action #'vertico-exit
+  "`vertico-exit' or `vertico-directory-enter' are good choices.")
+
+(defun +embark-act-all-noconfirm ()
+  "`embark-act' but never ask for confirmation."
+  (interactive)
+  (let (embark-confirm-act-all)
+    (call-interactively #'embark-act-all)))
+
+(defun +vertico-actall-or-default ()
+  "`embark-act-all' if there are selections otherwise `vertico-directory-enter'."
+  (interactive)
+  (if (bound-and-true-p embark--selection)
+      (call-interactively #'+embark-act-all-noconfirm)
+    (call-interactively +vertico-default-action)))
+
+;; Choose a keybinding that you can easily press when navigating candidates
+;; If you use the default C-n and C-p your pinky is already on Ctrl so C-SPC
+;; is easily accessible
+(keymap-set vertico-map "C-SPC" #'embark-select)
+(keymap-set vertico-map "RET" #'+vertico-actall-or-default)
+#+end_src
+
+Note that this also allows you to ~embark-act~ on a single candidate with =C-SPC
+RET= so you can use the same keys for 3 workflows that previously required
+different keybindings:
+1. ~embark-act~ on a single candidate
+2. ~embark-act-all~ on multiple candidates
+3. ~vertico-exit~ on a candidate
+
