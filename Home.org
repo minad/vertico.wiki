@@ -553,7 +553,7 @@ this into a smooth UX where =C-SPC= will select candidates and =RET= will...
   "`vertico-exit' or `vertico-directory-enter' are good choices.")
 
 (defun +embark-act-all-noconfirm ()
-  "`embark-act' but never ask for confirmation."
+  "`embark-act-all' but never ask for confirmation."
   (interactive)
   (let (embark-confirm-act-all)
     (call-interactively #'embark-act-all)))
